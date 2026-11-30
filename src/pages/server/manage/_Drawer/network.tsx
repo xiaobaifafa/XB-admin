@@ -1,6 +1,6 @@
 import './style.less'
 import type { FC } from 'react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Drawer } from 'antd'
 import { useIntl } from 'umi'
 import AceEditor from 'react-ace'
@@ -18,6 +18,11 @@ const DrawerNetwork: FC<drawerProps> = (props) => {
   const { onClose, visible, defaultSettings } = props
   const [editorValue, setEditorValue] = useState('')
   const intl = useIntl()
+
+  useEffect(() => {
+    if (!visible) return
+    setEditorValue(defaultSettings ? JSON.stringify(defaultSettings, null, 2) : '')
+  }, [visible, defaultSettings])
   const editorChangeHandler = (value: string) => {
     setEditorValue(value)
   }
@@ -45,7 +50,7 @@ const DrawerNetwork: FC<drawerProps> = (props) => {
               placeholder={intl.formatMessage({
                 id: 'module.server.manage.v2ray.network_settings.editor.placeholder',
               })}
-              defaultValue={defaultSettings && JSON.stringify(defaultSettings, null, 2)}
+              value={editorValue}
               mode="json"
               theme="github"
               fontSize={14}
