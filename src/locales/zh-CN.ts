@@ -24,6 +24,7 @@ export default {
   'module.ticket': '工单管理',
   'module.knowledge': '知识库管理',
   'module.xboard': 'XBoard 原生功能',
+  'module.invite_records': '邀请记录',
   'module.group.xboard': 'XBoard 扩展',
   'module.group.setting': '设置',
   'module.group.server': '服务器',
