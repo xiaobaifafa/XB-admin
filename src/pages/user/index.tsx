@@ -85,12 +85,13 @@ const UserPage: FC = () => {
       const data = await userDumpCSV({ filter })
       if (!data) return
       const downloadLink = document.createElement('a')
-      downloadLink.href = window.URL.createObjectURL(new Blob([data], { type: 'text/csv' }))
+      const objectUrl = window.URL.createObjectURL(new Blob([data], { type: 'text/csv' }))
+      downloadLink.href = objectUrl
       downloadLink.setAttribute('download', `users-${moment().format('YYYY-MM-DD HH:mm:ss')}.csv`)
       document.body.appendChild(downloadLink)
       downloadLink.click()
       downloadLink.remove()
-      window.URL.revokeObjectURL(downloadLink.href)
+      window.setTimeout(() => window.URL.revokeObjectURL(objectUrl), 1000)
     } catch (error: any) {
       message.error(error?.message || '用户数据导出失败')
     }
