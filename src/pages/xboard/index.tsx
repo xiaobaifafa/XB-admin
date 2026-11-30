@@ -14,6 +14,7 @@ import {
   xbSystemStatus, xbQueueStats, xbQueueWorkload, xbFailedJobs, xbAuditLogs,
   xbMailTemplates, xbMailTemplate, xbMailTemplateSave, xbMailTemplateReset, xbMailTemplateTest,
   xbThemes, xbThemeConfig, xbThemeSaveConfig, xbThemeDelete, xbThemeUpload, xbInviteStats,
+  xbNodesRaw, xbNodeBatchDelete, xbNodeBatchUpdate, xbNodeBatchResetTraffic, xbNodeGenerateEchKey,
 } from '@/services/xboard'
 
 const { TextArea } = Input
@@ -257,6 +258,46 @@ const ThemeTab: React.FC = () => {
 }
 
 
+
+const NodeOperationsTab: React.FC = () => {
+  const [rows, setRows] = useState<any[]>([])
+  const [selected, setSelected] = useState<number[]>([])
+  const [loading, setLoading] = useState(false)
+  const [machineId, setMachineId] = useState('')
+  const [publicName, setPublicName] = useState('ech.example.com')
+  const [ech, setEch] = useState<any>()
+  const refresh = async () => {
+    setLoading(true)
+    try { setRows(parseRows(await xbNodesRaw())) } finally { setLoading(false) }
+  }
+  useEffect(() => { refresh() }, [])
+  const run = async (action: () => Promise<any>, success: string) => {
+    if (!selected.length) { message.warning('请先选择节点'); return }
+    try { await action(); message.success(success); setSelected([]); refresh() }
+    catch (error: any) { message.error(error?.message || '操作失败') }
+  }
+  return <Card title="节点批量维护" extra={<Button icon={<ReloadOutlined />} onClick={refresh}>刷新节点</Button>}>
+    <Alert type="info" showIcon message="XBoard 原生节点维护操作" description="可批量启停、显示/隐藏、关联机器、重置流量或删除节点。节点协议的完整配置请在节点列表的“XBoard 完整配置编辑”中修改。" style={{marginBottom:12}} />
+    <Space wrap style={{marginBottom:12}}>
+      <Button disabled={!selected.length} onClick={()=>run(()=>xbNodeBatchUpdate({ids:selected,enabled:true}),'已批量启用')}>批量启用</Button>
+      <Button disabled={!selected.length} onClick={()=>run(()=>xbNodeBatchUpdate({ids:selected,enabled:false}),'已批量停用')}>批量停用</Button>
+      <Button disabled={!selected.length} onClick={()=>run(()=>xbNodeBatchUpdate({ids:selected,show:1}),'已批量显示')}>批量显示</Button>
+      <Button disabled={!selected.length} onClick={()=>run(()=>xbNodeBatchUpdate({ids:selected,show:0}),'已批量隐藏')}>批量隐藏</Button>
+      <Input placeholder="机器 ID（0 表示解除关联）" value={machineId} onChange={e=>setMachineId(e.target.value)} style={{width:190}} />
+      <Button disabled={!selected.length || !/^\d+$/.test(machineId)} onClick={()=>run(()=>xbNodeBatchUpdate({ids:selected,machine_id:Number(machineId)||null}),'机器关联已更新')}>批量关联机器</Button>
+      <Popconfirm title={`确定重置所选 ${selected.length} 个节点的流量？`} onConfirm={()=>run(()=>xbNodeBatchResetTraffic(selected),'节点流量已重置')}><Button danger disabled={!selected.length}>批量重置流量</Button></Popconfirm>
+      <Popconfirm title={`确定删除所选 ${selected.length} 个节点？此操作不可撤销。`} onConfirm={()=>run(()=>xbNodeBatchDelete(selected),'节点已批量删除')}><Button danger disabled={!selected.length}>批量删除</Button></Popconfirm>
+    </Space>
+    <Table rowKey="id" loading={loading} dataSource={rows} rowSelection={{selectedRowKeys:selected,onChange:(keys)=>setSelected(keys as number[])}} scroll={{x:true}} columns={[
+      {title:'ID',dataIndex:'id'},{title:'协议',dataIndex:'type'},{title:'名称',dataIndex:'name'},{title:'地址',dataIndex:'host'},{title:'端口',dataIndex:'port'},{title:'机器 ID',dataIndex:'machine_id'},{title:'启用',dataIndex:'enabled',render:(v:any)=><Tag color={v?'green':'default'}>{v?'是':'否'}</Tag>},{title:'显示',dataIndex:'show',render:(v:any)=><Tag color={Number(v)?'blue':'default'}>{Number(v)?'是':'否'}</Tag>},{title:'权限组',dataIndex:'group_ids',render:(v:any)=>Array.isArray(v)?v.join(', '):String(v??'-')}
+    ]} />
+    <Divider />
+    <h4>生成 ECH 密钥</h4>
+    <Space wrap><Input value={publicName} onChange={e=>setPublicName(e.target.value)} placeholder="ECH public name" style={{width:260}}/><Button onClick={async()=>{try{setEch((await xbNodeGenerateEchKey(publicName))?.data)}catch(e:any){message.error(e?.message||'生成失败')}}}>生成 ECH Key</Button></Space>
+    {ech&&<><pre style={{whiteSpace:'pre-wrap',marginTop:12}}>{showJson(ech)}</pre><Button onClick={()=>{navigator.clipboard?.writeText(showJson(ech));message.success('已复制')}}>复制密钥</Button></>}
+  </Card>
+}
+
 const InviteStatsTab: React.FC = () => {
   const [rows, setRows] = useState<any[]>([])
   const [meta, setMeta] = useState<any>()
@@ -294,6 +335,7 @@ const XBoardAdminPage: React.FC = () => (
   <div className="p-0 p-lg-4">
     <Alert type="info" showIcon message="XBoard 原生功能扩展" description="以下页面直接调用当前 Newxb 后端 AdminRoute 中的 XBoard 专属接口。复杂配置采用 JSON 编辑方式，保留后端字段，不会擅自简化配置结构。" style={{marginBottom:16}} />
     <Tabs defaultActiveKey="machines" destroyInactiveTabPane>
+      <Tabs.TabPane tab="节点批量维护" key="node-ops"><NodeOperationsTab /></Tabs.TabPane>
       <Tabs.TabPane tab="邀请统计" key="invites"><InviteStatsTab /></Tabs.TabPane>
       <Tabs.TabPane tab="机器管理" key="machines"><MachineTab /></Tabs.TabPane>
       <Tabs.TabPane tab="路由规则" key="routes"><JsonTable title="服务器路由规则" load={xbRoutes} save={xbRouteSave} remove={r=>xbRouteDrop(r.id)} columns={['id','remarks','action','action_value','match']} createValue={{remarks:'',match:[],action:'proxy',action_value:''}} /></Tabs.TabPane>
