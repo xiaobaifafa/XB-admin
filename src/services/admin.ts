@@ -98,7 +98,7 @@ const fromXBNode = (node: any) => {
       serverName: protocol.tls_settings.server_name,
       allowInsecure: protocol.tls_settings.allow_insecure,
     } : undefined,
-    allow_insecure: protocol.allow_insecure ?? protocol.tls_settings?.allow_insecure,
+    allow_insecure: Number(protocol.allow_insecure ?? protocol.tls_settings?.allow_insecure ?? 0),
     server_name: protocol.server_name ?? protocol.tls_settings?.server_name,
   }
 }
