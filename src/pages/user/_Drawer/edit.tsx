@@ -24,8 +24,8 @@ const DrawerEdit: FC<drawerEditProps> = (props) => {
   const [email, setEmail] = useState<string>(defaultUser.email)
   const [inviteUserID, setInviteUserID] = useState<number | null>(defaultUser.invite_user_id)
   const [password, setPassword] = useState<string | null>(null)
-  const [balance, setBalance] = useState<number>(Number(defaultUser.balance ?? 0))
-  const [commissionBalance, setCommissionBalnce] = useState<number>(Number(defaultUser.commission_balance ?? 0))
+  const [balance, setBalance] = useState<number>(defaultUser.balance)
+  const [commissionBalance, setCommissionBalnce] = useState<number>(defaultUser.commission_balance)
   const [u, setU] = useState<number>(defaultUser.u)
   const [d, setD] = useState<number>(defaultUser.d)
   const [transferEnable, setTransferEnable] = useState<number>(defaultUser.transfer_enable)
@@ -141,10 +141,10 @@ const DrawerEdit: FC<drawerEditProps> = (props) => {
                 id: 'module.user.drawer.edit.balance.placeholder',
               })}
               addonAfter="￥"
-              defaultValue={balance.toFixed(2)}
+              defaultValue={(balance / 100).toFixed(2)}
               type="number"
               onChange={(e: ChangeEvent<HTMLInputElement>) => {
-                setBalance(Number(e.target.value))
+                setBalance(Number(e.target.value).valueOf() * 100)
               }}
             />
           </div>
@@ -157,10 +157,10 @@ const DrawerEdit: FC<drawerEditProps> = (props) => {
                 id: 'module.user.drawer.edit.commission_balance.placeholder',
               })}
               addonAfter="￥"
-              defaultValue={commissionBalance.toFixed(2)}
+              defaultValue={(commissionBalance / 100).toFixed(2)}
               type="number"
               onChange={(e: ChangeEvent<HTMLInputElement>) => {
-                setCommissionBalnce(Number(e.target.value))
+                setCommissionBalnce(Number(e.target.value).valueOf() * 100)
               }}
             />
           </div>
