@@ -137,13 +137,26 @@ const GiftTab: React.FC = () => {
   const [stats, setStats] = useState<any>()
   const [types, setTypes] = useState<any>({})
   const [codeLoading, setCodeLoading] = useState(false)
+  const [codeTotal, setCodeTotal] = useState(0)
+  const [codePage, setCodePage] = useState(1)
+  const [usageTotal, setUsageTotal] = useState(0)
+  const [usagePage, setUsagePage] = useState(1)
   const [generateVisible, setGenerateVisible] = useState(false)
   const [generateText, setGenerateText] = useState(showJson({ template_id: 1, count: 10, prefix: 'GC', max_usage: 1 }))
   const [filter, setFilter] = useState('')
   const [tab, setTab] = useState('templates')
   useEffect(() => { xbGiftTypes().then(r => setTypes(r?.data || {})); xbGiftStats().then(r => setStats(r?.data)) }, [])
-  const refreshCodes = async () => { setCodeLoading(true); try { setCodes(parseRows(await xbGiftCodes(filter ? { batch_id: filter } : {}))) } finally { setCodeLoading(false) } }
-  const refreshUsages = async () => setUsages(parseRows(await xbGiftUsages()))
+  const refreshCodes = async (page = 1) => {
+    setCodeLoading(true)
+    try {
+      const result: any = await xbGiftCodes({ current: page, pageSize: 20, ...(filter ? { batch_id: filter } : {}) })
+      setCodes(parseRows(result)); setCodeTotal(Number(result?.total || 0)); setCodePage(page)
+    } finally { setCodeLoading(false) }
+  }
+  const refreshUsages = async (page = 1) => {
+    const result: any = await xbGiftUsages({ current: page, pageSize: 20 })
+    setUsages(parseRows(result)); setUsageTotal(Number(result?.total || 0)); setUsagePage(page)
+  }
   useEffect(() => { if (tab === 'codes') refreshCodes(); if (tab === 'usages') refreshUsages() }, [tab])
   const templates = <JsonTable title="礼品卡模板" load={() => xbGiftTemplates()} columns={['id','name','type_name','status','codes_count','used_count','sort']} createValue={{ name: '', description: '', type: 1, status: true, conditions: {}, rewards: {}, limits: {}, special_config: {}, theme_color: '#1890ff', sort: 0 }} save={async (v) => v.id ? xbGiftTemplateUpdate(v) : xbGiftTemplateCreate(v)} remove={row => xbGiftTemplateDelete(row.id)} />
   return <Card title="礼品卡管理">
@@ -161,9 +174,9 @@ const GiftTab: React.FC = () => {
             <Button size="small" onClick={async()=>{await xbGiftToggleCode(r.id,Number(r.status)===3?'enable':'disable');refreshCodes()}}>{Number(r.status)===3?'启用':'禁用'}</Button>
             <Popconfirm title="确认删除兑换码？" onConfirm={async()=>{await xbGiftDeleteCode(r.id);refreshCodes()}}><Button size="small" danger>删除</Button></Popconfirm>
           </Space> }
-        ]} />
+        ]} pagination={{current:codePage,pageSize:20,total:codeTotal,onChange:refreshCodes}} />
       </Tabs.TabPane>
-      <Tabs.TabPane tab="使用记录" key="usages"><Table rowKey="id" dataSource={usages} scroll={{ x: true }} columns={['id','code','template_name','user_email','invite_user_email','rewards_given','invite_rewards','created_at'].map(k=>({title:k,dataIndex:k,render:(v:any)=>typeof v==='object'?showJson(v):String(v??'-')}))} /></Tabs.TabPane>
+      <Tabs.TabPane tab="使用记录" key="usages"><Table rowKey="id" dataSource={usages} scroll={{ x: true }} pagination={{current:usagePage,pageSize:20,total:usageTotal,onChange:refreshUsages}} columns={['id','code','template_name','user_email','invite_user_email','rewards_given','invite_rewards','created_at'].map(k=>({title:k,dataIndex:k,render:(v:any)=>typeof v==='object'?showJson(v):String(v??'-')}))} /></Tabs.TabPane>
       <Tabs.TabPane tab="统计" key="stats"><pre>{showJson(stats)}</pre><Button onClick={async()=>setStats((await xbGiftStats())?.data)}>刷新统计</Button></Tabs.TabPane>
     </Tabs>
     <Modal title="批量生成兑换码" open={generateVisible} onCancel={()=>setGenerateVisible(false)} onOk={async()=>{try{const r=await xbGiftGenerate(JSON.parse(generateText));message.success(r?.data?.message||'生成成功');setGenerateVisible(false);setTab('codes');refreshCodes()}catch(e:any){message.error(e?.message||'生成失败')}}} width={650}><Alert type="warning" message="单次最多生成 10000 个兑换码，请确认模板 ID 和数量。" /><TextArea rows={10} value={generateText} onChange={e=>setGenerateText(e.target.value)} /></Modal>
@@ -207,13 +220,15 @@ const TrafficTab: React.FC = () => {
   const [userId,setUserId]=useState('')
   const [reason,setReason]=useState('')
   const [loading,setLoading]=useState(false)
+  const [total,setTotal]=useState(0)
+  const [current,setCurrent]=useState(1)
   const [userHistory,setUserHistory]=useState<any>()
-  const refresh=async()=>{setLoading(true);try{setRows(parseRows(await xbTrafficLogs()));setStats((await xbTrafficStats())?.data)}finally{setLoading(false)}}
+  const refresh=async(page=1)=>{setLoading(true);try{const [logs,stat]=await Promise.all([xbTrafficLogs({current:page,page_size:20}),xbTrafficStats()]);setRows(parseRows(logs));setTotal(Number(logs?.total||0));setCurrent(page);setStats(stat?.data)}finally{setLoading(false)}}
   useEffect(()=>{refresh()},[])
   return <Card title="流量重置管理" extra={<Button icon={<ReloadOutlined />} onClick={refresh}>刷新</Button>}>
     <Row gutter={12} style={{marginBottom:16}}>{Object.entries(stats||{}).map(([k,v])=><Col xs={12} md={6} key={k}><Card size="small"><Statistic title={k} value={Number(v||0)}/></Card></Col>)}</Row>
     <Space wrap style={{marginBottom:12}}><Input placeholder="用户 ID" value={userId} onChange={e=>setUserId(e.target.value)} style={{width:140}}/><Input placeholder="重置原因（可选）" value={reason} onChange={e=>setReason(e.target.value)} style={{width:240}}/><Popconfirm title={`确认重置用户 ${userId} 的流量？`} onConfirm={async()=>{if(!/^\d+$/.test(userId)){message.error('请输入有效用户 ID');return}try{await xbTrafficResetUser({user_id:Number(userId),reason});message.success('流量重置成功');refresh()}catch(e:any){message.error(e?.message||'重置失败')}}}><Button danger>手动重置用户流量</Button></Popconfirm></Space>
-    <Table rowKey="id" loading={loading} dataSource={rows} scroll={{x:true}} columns={[
+    <Table rowKey="id" loading={loading} dataSource={rows} scroll={{x:true}} pagination={{current,pageSize:20,total,onChange:refresh}} columns={[
       ...['id','user_id','user_email','reset_type_name','reset_time','old_traffic','new_traffic','trigger_source_name','metadata'].map(k=>({title:k,dataIndex:k,render:(v:any)=>typeof v==='object'?showJson(v):k.endsWith('_time')?prettyTime(v):String(v??'-')})),
       {title:'操作',render:(_:any,r:any)=><Button size="small" onClick={async()=>{try{setUserHistory((await xbTrafficUserHistory(Number(r.user_id)))?.data)}catch(e:any){message.error(e?.message||'读取用户历史失败')}}}>用户历史</Button>}
     ]}/>
