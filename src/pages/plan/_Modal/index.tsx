@@ -1,6 +1,6 @@
 import type { FC, ChangeEvent } from 'react'
 import { useIntl, Link, useModel } from 'umi'
-import { Modal, Input, message, Divider, Space, Tooltip, Row, Col, Select } from 'antd'
+import { Modal, Input, message, Divider, Space, Tooltip, Row, Col, Select, Checkbox } from 'antd'
 import { planSave } from '@/services'
 import { useRef, useState, useEffect } from 'react'
 import { QuestionCircleOutlined } from '@ant-design/icons'
@@ -23,6 +23,12 @@ const ModalPlan: FC<modalPlanProps> = (props) => {
   const [destroy, setDestroy] = useState(false)
   const [content, setContent] = useState('')
   const [groupID, setGroupID] = useState<number | undefined>(undefined)
+  const [forceUpdate, setForceUpdate] = useState(false)
+  const [tagsText, setTagsText] = useState((defaultPlan as any)?.tags?.join(', ') || '')
+  const speedLimitRef = useRef<Input>(null)
+  const deviceLimitRef = useRef<Input>(null)
+  const capacityLimitRef = useRef<Input>(null)
+  const resetTrafficMethodRef = useRef<Input>(null)
   const nameRef = useRef<Input>(null)
   const monthPriceRef = useRef<Input>(null)
   const quarterPriceRef = useRef<Input>(null)
@@ -53,6 +59,12 @@ const ModalPlan: FC<modalPlanProps> = (props) => {
       transfer_enable: transferEnableRef.current?.input.value,
       name: nameRef.current?.input.value,
       group_id: groupID,
+      speed_limit: speedLimitRef.current?.input.value === '' ? null : Number(speedLimitRef.current?.input.value),
+      device_limit: deviceLimitRef.current?.input.value === '' ? null : Number(deviceLimitRef.current?.input.value),
+      capacity_limit: capacityLimitRef.current?.input.value === '' ? null : Number(capacityLimitRef.current?.input.value),
+      reset_traffic_method: resetTrafficMethodRef.current?.input.value === '' ? null : Number(resetTrafficMethodRef.current?.input.value),
+      tags: tagsText.split(',').map((tag) => tag.trim()).filter(Boolean),
+      force_update: forceUpdate,
       month_price: monthPriceRef.current?.input.value,
       quarter_price: quarterPriceRef.current?.input.value,
       half_year_price: halfYearPriceRef.current?.input.value,
@@ -185,6 +197,44 @@ const ModalPlan: FC<modalPlanProps> = (props) => {
             ref={transferEnableRef}
           />
         </div>
+        <Divider style={{ backgroundColor: 'unset' }}>XBoard 高级套餐设置</Divider>
+        <Row gutter={12}>
+          <Col span={12}>
+            <div className="form-group">
+              <label>速度限制（Mbps，0 表示不限）</label>
+              <Input type="number" min={0} ref={speedLimitRef} defaultValue={(defaultPlan as any)?.speed_limit ?? 0} />
+            </div>
+          </Col>
+          <Col span={12}>
+            <div className="form-group">
+              <label>设备数量限制（0 表示不限）</label>
+              <Input type="number" min={0} ref={deviceLimitRef} defaultValue={(defaultPlan as any)?.device_limit ?? 0} />
+            </div>
+          </Col>
+          <Col span={12}>
+            <div className="form-group">
+              <label>容量限制（0 表示不限）</label>
+              <Input type="number" min={0} ref={capacityLimitRef} defaultValue={(defaultPlan as any)?.capacity_limit ?? 0} />
+            </div>
+          </Col>
+          <Col span={12}>
+            <div className="form-group">
+              <label>流量重置方式（0–4）</label>
+              <Input type="number" min={0} max={4} ref={resetTrafficMethodRef} defaultValue={(defaultPlan as any)?.reset_traffic_method ?? 0} />
+            </div>
+          </Col>
+        </Row>
+        <div className="form-group">
+          <label>套餐标签（逗号分隔）</label>
+          <Input value={tagsText} onChange={(event) => setTagsText(event.target.value)} placeholder="热门, 推荐" />
+        </div>
+        {defaultPlan && (
+          <div className="form-group">
+            <Checkbox checked={forceUpdate} onChange={(event) => setForceUpdate(event.target.checked)}>
+              保存时同步更新当前使用该套餐的用户的权限组、流量、速度和设备限制
+            </Checkbox>
+          </div>
+        )}
         <div className="form-group">
           <label>
             <Space>
