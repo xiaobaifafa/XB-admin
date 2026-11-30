@@ -74,7 +74,7 @@ const ConfigSystemPage: FC = () => {
       if (configsResult === undefined) {
         return
       }
-      const configGroups = configsResult.data
+      const configGroups: any = configsResult.data
       const allConfigValues = {
         ...(configGroups.site || {}),
         ...(configGroups.subscribe || {}),
