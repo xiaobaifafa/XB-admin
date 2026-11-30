@@ -11,6 +11,11 @@ const toXBFilters = (filters?: any[]) => filters?.map((filter) => {
   return { id: filter.key, value: `${operators[filter.condition] ?? 'like'}:${filter.value}` }
 })
 
+const toXBSimpleFilters = (filters?: any[]) => filters?.map((filter) => {
+  if (filter.id) return filter
+  return { id: filter.key, value: filter.value }
+})
+
 const legacyPlanPeriods: Record<string, string> = {
   month_price: 'monthly', quarter_price: 'quarterly', half_year_price: 'half_yearly',
   year_price: 'yearly', two_year_price: 'two_yearly', three_year_price: 'three_yearly',
@@ -467,7 +472,7 @@ export async function knowledgeDrop(
 
 export async function tickets(params: API.Admin.TicketsParams, options?: Record<string, any>) {
   return adminRequest<API.Admin.TicketsResult>('/ticket/fetch', {
-    method: 'GET', params: { ...params, filter: toXBFilters((params as any).filter) }, ...(options || {}),
+    method: 'GET', params: { ...params, filter: toXBSimpleFilters((params as any).filter) }, ...(options || {}),
   })
 }
 
@@ -615,7 +620,7 @@ export async function orderAssign(body: API.Admin.OrderAssignParams, options?: R
 
 export async function coupons(params: API.Admin.CouponsParams, options?: Record<string, any>) {
   return adminRequest<API.Admin.CouponsResult>('/coupon/fetch', {
-    method: 'GET', params: { ...params, filter: toXBFilters((params as any).filter) },
+    method: 'GET', params: { ...params, filter: toXBSimpleFilters((params as any).filter) },
     paramsSerializer: (urlParams) => stringify(urlParams, {}), ...(options || {}),
   })
 }
