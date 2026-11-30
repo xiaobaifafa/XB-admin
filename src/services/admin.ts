@@ -615,7 +615,9 @@ export async function userResetSecret(
 }
 
 export async function orderAssign(body: API.Admin.OrderAssignParams, options?: Record<string, any>) {
-  const period = (body as any).period ?? legacyPlanPeriods[(body as any).cycle] ?? (body as any).cycle
+  // Newxb validates legacy period keys (month_price, year_price, etc.) before
+  // PlanService converts them to canonical storage values.
+  const period = (body as any).period ?? (body as any).cycle
   return adminRequest<API.Admin.OrderAssignResult>('/order/assign', {
     method: 'POST', headers: { 'Content-Type': apiContentType },
     data: { ...(body as any), period }, ...(options || {}),
