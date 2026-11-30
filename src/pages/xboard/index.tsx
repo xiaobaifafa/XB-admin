@@ -149,12 +149,12 @@ const GiftTab: React.FC = () => {
   const refreshCodes = async (page = 1) => {
     setCodeLoading(true)
     try {
-      const result: any = await xbGiftCodes({ current: page, pageSize: 20, ...(filter ? { batch_id: filter } : {}) })
+      const result: any = await xbGiftCodes({ page, per_page: 20, ...(filter ? { batch_id: filter } : {}) })
       setCodes(parseRows(result)); setCodeTotal(Number(result?.total || 0)); setCodePage(page)
     } finally { setCodeLoading(false) }
   }
   const refreshUsages = async (page = 1) => {
-    const result: any = await xbGiftUsages({ current: page, pageSize: 20 })
+    const result: any = await xbGiftUsages({ page, per_page: 20 })
     setUsages(parseRows(result)); setUsageTotal(Number(result?.total || 0)); setUsagePage(page)
   }
   useEffect(() => { if (tab === 'codes') refreshCodes(); if (tab === 'usages') refreshUsages() }, [tab])
