@@ -355,7 +355,7 @@ export async function knowledges(options?: Record<string, any>) {
 }
 
 export async function knowledgeDetail(params: { id: number }, options?: Record<string, any>) {
-  return adminRequest<API.Admin.KnowledgesResult>('/knowledge/fetch', {
+  return adminRequest<any>('/knowledge/fetch', {
     method: 'GET', params, ...(options || {}),
   })
 }
