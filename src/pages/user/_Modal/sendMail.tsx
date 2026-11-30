@@ -55,7 +55,7 @@ const ModalSendMail: FC<modalSendMailProps> = (props) => {
       })
       return
     }
-    void sendMail()
+    void sendMail().catch(() => undefined)
   }
   return (
     <>
