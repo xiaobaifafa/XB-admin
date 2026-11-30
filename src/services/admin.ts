@@ -534,7 +534,7 @@ export async function users(params: API.Admin.UsersParams, options?: Record<stri
   if ((params as any).sort) query.sort = [{ id: (params as any).sort, desc: (params as any).sort_type === 'DESC' }]
   delete query.sort_type
   const result = await adminRequest<any>('/user/fetch', {
-    method: 'GET', params: query, paramsSerializer: (urlParams) => stringify(urlParams, {}), ...(options || {}),
+    method: 'GET', params: query, paramsSerializer: (urlParams: Record<string, any>) => stringify(urlParams, {}), ...(options || {}),
   })
   if (!result?.data) return result
   return { ...result, data: result.data.map((item: any) => ({
