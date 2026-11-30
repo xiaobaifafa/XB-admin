@@ -46,7 +46,9 @@
     "react-dom": "17.x",
     "react-markdown-editor-lite": "^1.3.0",
     "react-sortable-hoc": "^2.0.0",
-    "umi": "^3.3.11"
+    "umi": "^3.3.11",
+    "is-any-array": "^2.0.1",
+    "ml-array-rescale": "^1.3.7"
   },
   "devDependencies": {
     "@types/lodash": "^4.14.172",
