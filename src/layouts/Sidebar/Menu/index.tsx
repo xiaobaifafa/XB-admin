@@ -106,6 +106,13 @@ const Menu: FC = () => {
             index="11"
             icon={menus.getIcon('11')}
           />
+          <li className="nav-main-heading">{intl.formatMessage({ id: 'module.group.xboard' })}</li>
+          <MenuItem
+            url={menus.getPath('12')}
+            name={menus.getName('12')}
+            index="12"
+            icon={menus.getIcon('12')}
+          />
           <li className="nav-main-heading">{intl.formatMessage({ id: 'module.group.index' })}</li>
           <li className="nav-main-item">
             <a className="nav-main-link " href={`${apiHost}/monitor`} target="_blank">
