@@ -54,6 +54,6 @@ assert(userDrawer.includes('setBalance(Number(e.target.value).valueOf() * 100)')
 assert(userDrawer.includes('defaultValue={(commissionBalance / 100).toFixed(2)}'), 'Commission balance input must display cents as major units')
 assert(assignOrderModal.includes('if (submitting) return'), 'Manual order submit must guard against duplicate clicks')
 assert(assignOrderModal.includes('confirmLoading={submitting}'), 'Manual order modal must expose submission state')
-assert(assignOrderModal.includes('Number.isInteger(totalAmount) && totalAmount < 0') === false, 'Manual order validation must allow only nonnegative integer minor units')
+assert(assignOrderModal.includes('!Number.isInteger(totalAmount) || totalAmount < 0'), 'Manual order validation must reject negative or fractional minor units')
 
 console.log(`Verified ${Object.keys(contracts).length} XBoard admin API service contracts and the logout client route.`)
