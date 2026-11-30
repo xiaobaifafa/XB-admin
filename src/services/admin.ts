@@ -59,7 +59,7 @@ const toXBNode = (body: Record<string, any>, type: string) => {
     name: body.name,
     rate: Number(body.rate ?? 1),
     host: body.host,
-    port: Number(body.port),
+    port: body.port,
     server_port: Number(body.server_port),
     tags: body.tags || [],
     group_ids: body.group_id || body.group_ids || [],
