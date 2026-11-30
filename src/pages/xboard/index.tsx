@@ -20,6 +20,7 @@ import {
 
 const { TextArea } = Input
 const parseRows = (result: any): any[] => {
+  if (Array.isArray(result)) return result
   const data = result?.data
   if (Array.isArray(data)) return data
   if (Array.isArray(data?.data)) return data.data
