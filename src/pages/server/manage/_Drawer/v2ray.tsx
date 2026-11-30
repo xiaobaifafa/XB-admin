@@ -34,12 +34,12 @@ const DrawerV2ray: FC<drawerV2rayProps> = (props) => {
   const [networkSettings, setNetworkSettings] = useState<any | undefined>(undefined)
   const [destroy, setDestroy] = useState(false)
 
-  const nameRef = useRef<Input>(null)
-  const rateRef = useRef<Input>(null)
-  const hostRef = useRef<Input>(null)
-  const portRef = useRef<Input>(null)
-  const serverPortRef = useRef<Input>(null)
-  const serverNameRef = useRef<Input>(null)
+  const nameRef = useRef<any>(null)
+  const rateRef = useRef<any>(null)
+  const hostRef = useRef<any>(null)
+  const portRef = useRef<any>(null)
+  const serverPortRef = useRef<any>(null)
+  const serverNameRef = useRef<any>(null)
 
   useEffect(() => {
     if (node?.tags) {
