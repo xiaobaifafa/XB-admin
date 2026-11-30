@@ -1,9 +1,10 @@
 import type { FC } from 'react'
-import { Table, Divider, message } from 'antd'
+import { Table, Divider, message, Switch } from 'antd'
 import { useIntl, Link } from 'umi'
 import React, { useState } from 'react'
 import moment from 'moment'
 import { noticeDrop } from '@/services'
+import { xbNoticeShow } from '@/services/xboard'
 import ModalNotice from '../_Modal'
 
 const { Column } = Table
@@ -49,6 +50,17 @@ const List: FC<listProps> = (props) => {
           title={intl.formatMessage({ id: 'module.notice.list.column.title' })}
           dataIndex="title"
           key="title"
+        />
+        <Column
+          title="显示"
+          dataIndex="show"
+          key="show"
+          render={(show: number, record: API.Admin.NoticeItem) => (
+            <Switch checked={Boolean(show)} size="small" onChange={async () => {
+              try { await xbNoticeShow(record.id); message.success('公告显示状态已更新'); onEditSuccess() }
+              catch (error: any) { message.error(error?.message || '更新失败') }
+            }} />
+          )}
         />
         <Column
           title={intl.formatMessage({ id: 'module.notice.list.column.created_at' })}
