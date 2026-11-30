@@ -15,8 +15,8 @@ export interface modalNoticeProps {
 
 const ModalNotice: FC<modalNoticeProps> = (props) => {
   const { visible, onCancel, onSubmitSuccess, defaultNotice } = props
-  const titleRef = useRef<Input>(null)
-  const imgUrlRef = useRef<Input>(null)
+  const titleRef = useRef<any>(null)
+  const imgUrlRef = useRef<any>(null)
   const [content, setContent] = useState('')
   const [destroy, setDestroy] = useState(false)
   const intl = useIntl()
