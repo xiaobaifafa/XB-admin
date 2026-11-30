@@ -8,7 +8,7 @@ import {
   xbMachineList, xbMachineSave, xbMachineDrop, xbMachineResetToken, xbMachineToken,
   xbMachineInstall, xbMachineNodes, xbMachineHistory, xbRoutes, xbRouteSave, xbRouteDrop,
   xbGiftTypes, xbGiftTemplates, xbGiftTemplateCreate, xbGiftTemplateUpdate, xbGiftTemplateDelete,
-  xbGiftGenerate, xbGiftCodes, xbGiftToggleCode, xbGiftUpdateCode, xbGiftDeleteCode,
+  xbGiftGenerate, xbGiftCodes, xbGiftToggleCode, xbGiftDeleteCode,
   xbGiftUsages, xbGiftStats, xbGiftExportCodes, xbPlugins, xbPluginTypes, xbPluginAction, xbPluginConfig,
   xbPluginSaveConfig, xbPluginUpload, xbTrafficLogs, xbTrafficStats, xbTrafficResetUser,
   xbSystemStatus, xbQueueStats, xbQueueWorkload, xbFailedJobs, xbAuditLogs,
