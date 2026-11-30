@@ -181,6 +181,7 @@ const PluginTab: React.FC = () => {
   useEffect(()=>{refresh();xbPluginTypes().then((result:any)=>setPluginTypes(parseRows(result)))},[])
   const action=async(a:string,code:string)=>{try{await xbPluginAction(a,code);message.success('操作成功');refresh()}catch(e:any){message.error(e?.message||'操作失败')}}
   return <Card title="插件管理" extra={<Space><Upload accept=".zip" showUploadList={false} beforeUpload={async file=>{try{await xbPluginUpload(file);message.success('上传成功');refresh()}catch(e:any){message.error('上传失败')}return false}}><Button icon={<UploadOutlined />}>上传插件 ZIP</Button></Upload><Button icon={<ReloadOutlined />} onClick={refresh}>刷新</Button></Space>}>
+    <Alert type="warning" showIcon message="插件包会在服务器端执行代码" description="只上传和安装你已审查、信任的插件来源。不要安装来历不明的 ZIP 包。" style={{marginBottom:12}} />
     {pluginTypes.length > 0 && <Alert type="info" message="插件类型" description={showJson(pluginTypes)} style={{marginBottom:12}} />}
     <Table rowKey="code" loading={loading} dataSource={rows} scroll={{x:true}} columns={[
       {title:'插件',dataIndex:'name',render:(v:any,r:any)=><><b>{v}</b><div>{r.code}</div></>},{title:'版本',dataIndex:'version'},{title:'类型',dataIndex:'type'},{title:'作者',dataIndex:'author'},{title:'状态',render:(_:any,r:any)=><Space><Tag color={r.is_installed?'blue':'default'}>{r.is_installed?'已安装':'未安装'}</Tag>{r.is_enabled&&<Tag color="green">运行中</Tag>}{r.need_upgrade&&<Tag color="orange">可升级</Tag>}</Space>},{title:'操作',render:(_:any,r:any)=><Space wrap>
