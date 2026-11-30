@@ -1,25 +1,27 @@
-# V2Board Admin 源码版本
-> 服务端版本请使用 [xflash-panda/v2board](https://github.com/xflash-panda/v2board), 不要使用原版
+# XBoard Admin React 前端
+> 本仓库是适配 XBoard（XB）后端的 React 管理后台前端，不包含后端服务。
 
 
 ## Getting Started
 
-安装依赖
+环境要求：Node.js 18。
+
+安装依赖（与 GitHub Actions 构建环境一致）
 
 ```bash
-$ yarn
+npm install --legacy-peer-deps
 ```
 
 本地开发调试
 
 ```bash
-$ yarn start
+npm run start
 ```
 
-构建
+生产构建
 
 ```bash
-$ yarn build
+npm run build
 ```
 ## Runtime configuration
 
@@ -29,7 +31,7 @@ When the backend injects `window.settings`, the runtime defaults preserve those 
 
 ## Dependency installation
 
-Use Yarn to install dependencies and commit the generated `yarn.lock` file. The lockfile is intentionally not ignored so builds can be reproduced with a frozen dependency tree.
+当前仓库尚未提交依赖锁文件。为复现已通过的 CI 安装方式，请使用 `npm install --legacy-peer-deps`。后续生成并提交锁文件后，再切换到锁文件安装。
 
 ## License
 
