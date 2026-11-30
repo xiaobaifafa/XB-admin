@@ -1,6 +1,6 @@
 import './style.less'
 import type { FC } from 'react'
-import { Tabs, message, Spin } from 'antd'
+import { Tabs, message, Spin, Alert, Button, Input } from 'antd'
 import { useEffect, useState } from 'react'
 import FormSite from './_Form/site'
 import type { formSiteProps } from './_Form/site'
@@ -32,8 +32,23 @@ const ConfigSystemPage: FC = () => {
   const [emailProps, setEmailProps] = useState<formEmailProps>()
   const [telegramProps, setTelegramProps] = useState<formTelegramProps>()
   const [appProps, setAppProps] = useState<formAppProps>()
+  const [advancedConfigText, setAdvancedConfigText] = useState<string>()
 
   const intl = useIntl()
+
+  const saveAdvancedConfig = async () => {
+    try {
+      const data = JSON.parse(advancedConfigText || '{}')
+      if (!data || typeof data !== 'object' || Array.isArray(data)) {
+        throw new Error('配置必须是 JSON 对象')
+      }
+      const result = await configSave(data)
+      if (result === undefined) return
+      message.success('XBoard 高级配置已保存')
+    } catch (error: any) {
+      message.error(error?.message || 'JSON 格式错误或保存失败')
+    }
+  }
 
   const saveHandler = async (data: Record<string, any>) => {
     const configSaveResult = await configSave(data)
@@ -59,6 +74,32 @@ const ConfigSystemPage: FC = () => {
       if (configsResult === undefined) {
         return
       }
+      const configGroups = configsResult.data
+      const allConfigValues = {
+        ...(configGroups.site || {}),
+        ...(configGroups.subscribe || {}),
+        ...(configGroups.invite || {}),
+        ...(configGroups.safe || {}),
+        ...(configGroups.telegram || {}),
+        ...(configGroups.subscribe_template || {}),
+      }
+      const advancedKeys = [
+        'logo', 'force_https', 'try_out_enable', 'try_out_hour', 'currency', 'currency_symbol', 'ticket_must_wait_reply',
+        'show_info_to_server_enable', 'show_protocol_to_server_enable', 'default_remind_expire', 'default_remind_traffic', 'subscribe_path',
+        'commission_distribution_enable', 'commission_distribution_l1', 'commission_distribution_l2', 'commission_distribution_l3',
+        'secure_path', 'captcha_type', 'recaptcha_v3_secret_key', 'recaptcha_v3_site_key', 'recaptcha_v3_score_threshold',
+        'turnstile_secret_key', 'turnstile_site_key', 'register_limit_by_ip_enable', 'register_limit_count', 'register_limit_expire',
+        'password_limit_enable', 'password_limit_count', 'password_limit_expire',
+        'telegram_webhook_url', 'telegram_discuss_id', 'telegram_channel_id', 'telegram_discuss_link',
+        'subscribe_template_singbox', 'subscribe_template_clash', 'subscribe_template_clashmeta',
+        'subscribe_template_stash', 'subscribe_template_surge', 'subscribe_template_surfboard',
+      ]
+      const advancedValues: Record<string, any> = {}
+      advancedKeys.forEach((key) => {
+        if (Object.prototype.hasOwnProperty.call(allConfigValues, key)) advancedValues[key] = allConfigValues[key]
+      })
+      setAdvancedConfigText(JSON.stringify(advancedValues, null, 2))
+
       setSiteProps({
         appName: configsResult.data.site.app_name,
         appUrl: configsResult.data.site.app_url ?? '',
@@ -205,6 +246,26 @@ const ConfigSystemPage: FC = () => {
             <TabPane tab={intl.formatMessage({ id: 'module.config.system.app' })} key="app">
               <Spin spinning={appProps === undefined}>
                 <FormApp {...appProps} />
+              </Spin>
+            </TabPane>
+            <TabPane tab="XBoard 高级配置" key="advanced">
+              <Spin spinning={advancedConfigText === undefined}>
+                <Alert
+                  type="warning"
+                  showIcon
+                  message="高级配置采用 XBoard 原生配置键"
+                  description="此处补齐常规表单未覆盖的站点、安全、订阅、邀请分佣、Telegram 和订阅模板配置。修改后台安全路径后需要使用新路径重新访问；密钥类字段请勿向非管理员泄露。"
+                  style={{ marginBottom: 12 }}
+                />
+                <Input.TextArea
+                  value={advancedConfigText || ''}
+                  onChange={(event) => setAdvancedConfigText(event.target.value)}
+                  rows={24}
+                  spellCheck={false}
+                />
+                <Button type="primary" onClick={saveAdvancedConfig} style={{ marginTop: 12 }}>
+                  保存高级配置
+                </Button>
               </Spin>
             </TabPane>
           </Tabs>
