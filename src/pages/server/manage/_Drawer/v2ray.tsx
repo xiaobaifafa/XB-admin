@@ -7,8 +7,6 @@ import { V2rayNodeSave } from '@/services'
 import { QuestionCircleOutlined, ReadOutlined } from '@ant-design/icons'
 import DrawerTLS from './tls'
 import DrawerNetwork from './network'
-import DrawerRule from './rule'
-import DrawerDNSRule from './dnsrule'
 
 const { Option } = Select
 
@@ -32,16 +30,8 @@ const DrawerV2ray: FC<drawerV2rayProps> = (props) => {
   const [parentID, setParentID] = useState<number>(0)
   const [drawerTLSVisible, setDrawerTLSVisible] = useState<boolean>(false)
   const [drawerNetworkVisible, setDrawerNetworkVisible] = useState<boolean>(false)
-  const [drawerRuleVisible, setDrawerRuleVisible] = useState<boolean>(false)
-  const [drawerDNSRuleVisible, setDrawerDNSRuleVisible] = useState<boolean>(false)
   const [tlsSettings, setTLSSettings] = useState<API.Admin.V2rayTlsSettings | undefined>(undefined)
   const [networkSettings, setNetworkSettings] = useState<any | undefined>(undefined)
-  const [ruleSettings, setRuleSettings] = useState<API.Admin.V2rayRuleSettings | undefined>(
-    undefined,
-  )
-  const [dnsSettings, setDNSSettings] = useState<API.Admin.V2rayDnsSettingItem[] | undefined>(
-    undefined,
-  )
   const [destroy, setDestroy] = useState(false)
 
   const nameRef = useRef<Input>(null)
@@ -50,7 +40,6 @@ const DrawerV2ray: FC<drawerV2rayProps> = (props) => {
   const portRef = useRef<Input>(null)
   const serverPortRef = useRef<Input>(null)
   const serverNameRef = useRef<Input>(null)
-  const alterIDRef = useRef<Input>(null)
 
   useEffect(() => {
     if (node?.tags) {
@@ -60,6 +49,9 @@ const DrawerV2ray: FC<drawerV2rayProps> = (props) => {
     if (node?.group_id) {
       setGroupIds(node?.group_id)
     }
+    setTLS(Number(node?.tls ?? 0))
+    setNetwork(node?.network ?? 'tcp')
+    setParentID(node?.parent_id ?? 0)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -84,29 +76,15 @@ const DrawerV2ray: FC<drawerV2rayProps> = (props) => {
     setDrawerNetworkVisible(false)
   }
 
-  const drawerRuleCloseHandler = (settings: API.Admin.V2rayRuleSettings) => {
-    if (Object.keys(settings).length > 0) {
-      setRuleSettings(settings)
-    }
-    setDrawerRuleVisible(false)
-  }
-
-  const drawerDNSRuleCloseHandler = (settings: API.Admin.V2rayDnsSettingItem[]) => {
-    if (settings.length > 0) {
-      setDNSSettings(settings)
-    }
-    setDrawerDNSRuleVisible(false)
-  }
-
   const submitHandler = async () => {
     const saveParams = {
+      ...(node || {}),
       id: node?.id,
       name: nameRef.current?.input.value,
       rate: rateRef.current?.input.value,
       host: hostRef.current?.input.value,
       port: portRef.current?.input.value,
       server_port: serverPortRef.current?.input.value,
-      alter_id: Number(alterIDRef.current?.input.value).valueOf(),
       parent_id: parentID,
       tags,
       tls,
@@ -115,8 +93,6 @@ const DrawerV2ray: FC<drawerV2rayProps> = (props) => {
       server_name: serverNameRef.current?.input.value,
       tlsSettings,
       networkSettings,
-      ruleSettings,
-      dnsSettings,
     }
 
     const v2rayNodeSaveResult = await V2rayNodeSave(saveParams)
@@ -265,7 +241,7 @@ const DrawerV2ray: FC<drawerV2rayProps> = (props) => {
             <DrawerTLS
               visible={drawerTLSVisible}
               onClose={drawerTLSCloseHandler}
-              defaultSettings={node?.tls_settings}
+              defaultSettings={node?.tlsSettings}
               key={node?.id}
             />
           </div>
@@ -298,7 +274,7 @@ const DrawerV2ray: FC<drawerV2rayProps> = (props) => {
         <div className="row">
           <div className="form-group col-md-4 col-xs-12">
             <label>AlterID</label>
-            <Input type="number" ref={alterIDRef} min={0} max={65535} defaultValue={1} />
+
           </div>
           <div className="form-group col-md-8 col-xs-12">
             <label>
@@ -332,7 +308,7 @@ const DrawerV2ray: FC<drawerV2rayProps> = (props) => {
             <DrawerNetwork
               visible={drawerNetworkVisible}
               onClose={drawerNetworkCloseHandler}
-              defaultSettings={node?.network_settings}
+              defaultSettings={node?.networkSettings}
               key={node?.id}
             />
           </div>
@@ -373,68 +349,6 @@ const DrawerV2ray: FC<drawerV2rayProps> = (props) => {
                 )
               })}
           </Select>
-        </div>
-        <div className="form-group">
-          <label>
-            <Space>
-              {intl.formatMessage({
-                id: 'module.server.manage.v2ray.rule_settings',
-              })}
-              <Tooltip
-                title={intl.formatMessage({
-                  id: 'module.server.manage.v2ray.rule_settings.tip',
-                })}
-              >
-                <QuestionCircleOutlined style={{ verticalAlign: '0.05rem' }} />
-              </Tooltip>
-            </Space>
-          </label>
-          <div>
-            <Button
-              type="primary"
-              className="w-100"
-              onClick={(e: React.MouseEvent) => {
-                e.preventDefault()
-                setDrawerRuleVisible(true)
-              }}
-            >
-              <span>
-                {intl.formatMessage({
-                  id: 'module.server.manage.v2ray.rule_settings.edit_btn',
-                })}
-              </span>
-            </Button>
-          </div>
-          <DrawerRule
-            visible={drawerRuleVisible}
-            onClose={drawerRuleCloseHandler}
-            defaultSettings={node?.rule_settings}
-            key={node?.id}
-          />
-        </div>
-        <div className="form-group">
-          <label>
-            <Space>{intl.formatMessage({ id: 'module.server.manage.v2ray.dns_settings' })}</Space>
-          </label>
-          <div>
-            <Button
-              type="primary"
-              className="w-100"
-              onClick={(e: React.MouseEvent) => {
-                e.preventDefault()
-                setDrawerDNSRuleVisible(true)
-              }}
-            >
-              <span>
-                {intl.formatMessage({ id: 'module.server.manage.v2ray.dns_settings.edit_btn' })}
-              </span>
-            </Button>
-          </div>
-          <DrawerDNSRule
-            visible={drawerDNSRuleVisible}
-            onClose={drawerDNSRuleCloseHandler}
-            defaultSettings={node?.dns_settings}
-          />
         </div>
       </Drawer>
       <ModalGroup
