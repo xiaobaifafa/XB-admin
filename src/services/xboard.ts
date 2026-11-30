@@ -45,6 +45,7 @@ export const xbGiftUpdateCode = (data: any) => admin('gift-card/update-code', { 
 export const xbGiftDeleteCode = (id: number) => admin('gift-card/delete-code', { method: 'POST', ...json({ id }) })
 export const xbGiftUsages = (params: any = {}) => admin('gift-card/usages', { method: 'GET', params })
 export const xbGiftStats = (params: any = {}) => admin('gift-card/statistics', { method: 'GET', params })
+export const xbGiftExportCodes = (params: any = {}) => admin('gift-card/export-codes', { method: 'GET', params, responseType: 'blob', parseResponse: true })
 
 export const xbPlugins = (params: any = {}) => admin('plugin/getPlugins', { method: 'GET', params })
 export const xbPluginTypes = () => admin('plugin/types', { method: 'GET' })
@@ -65,6 +66,7 @@ export const xbTrafficResetUser = (data: any) => admin('traffic-reset/reset-user
 export const xbSystemStatus = () => admin('system/getSystemStatus', { method: 'GET' })
 export const xbQueueStats = () => admin('system/getQueueStats', { method: 'GET' })
 export const xbQueueWorkload = () => admin('system/getQueueWorkload', { method: 'GET' })
+export const xbQueueMasters = () => admin('system/getQueueMasters', { method: 'GET' })
 export const xbFailedJobs = (params: any = {}) => admin('system/getHorizonFailedJobs', { method: 'GET', params })
 export const xbAuditLogs = (params: any = {}) => admin('system/getAuditLog', { method: 'GET', params })
 
@@ -83,5 +85,11 @@ export const xbThemeUpload = (file: File) => {
   data.append('file', file)
   return admin('theme/upload', { method: 'POST', data })
 }
+
+export const xbStatSummary = () => admin('stat/getStats', { method: 'GET' })
+export const xbTrafficRank = (params: any = {}) => admin('stat/getTrafficRank', { method: 'GET', params })
+export const xbServerYesterdayRank = () => admin('stat/getServerYesterdayRank', { method: 'GET' })
+export const xbStatRecords = (params: any = {}) => admin('stat/getStatRecord', { method: 'GET', params })
+export const xbUserTrafficStats = (params: any = {}) => admin('stat/getStatUser', { method: 'GET', params })
 
 export const xbInviteStats = (params: any = {}) => admin('user/inviteStats', { method: 'GET', params })
