@@ -167,7 +167,7 @@ const GiftTab: React.FC = () => {
     <Tabs activeKey={tab} onChange={setTab}>
       <Tabs.TabPane tab="模板" key="templates">{templates}</Tabs.TabPane>
       <Tabs.TabPane tab="兑换码" key="codes">
-        <Space style={{ marginBottom: 12 }}><Input placeholder="按批次号筛选" value={filter} onChange={e => setFilter(e.target.value)} /><Button onClick={refreshCodes}>查询</Button><Button type="primary" onClick={() => setGenerateVisible(true)}>批量生成</Button></Space>
+        <Space style={{ marginBottom: 12 }}><Input placeholder="按批次号筛选" value={filter} onChange={e => setFilter(e.target.value)} /><Button onClick={() => refreshCodes(1)}>查询</Button><Button type="primary" onClick={() => setGenerateVisible(true)}>批量生成</Button></Space>
         <Table rowKey="id" loading={codeLoading} dataSource={codes} scroll={{ x: true }} columns={[
           { title:'ID',dataIndex:'id' },{ title:'兑换码',dataIndex:'code' },{ title:'模板',dataIndex:'template_name' },{ title:'批次',dataIndex:'batch_id' },{ title:'状态',dataIndex:'status_name' },{ title:'使用者',dataIndex:'user_email' },{ title:'使用次数',render:(_:any,r:any)=>`${r.usage_count}/${r.max_usage}` },{ title:'操作',render:(_:any,r:any)=><Space wrap>
             <Button size="small" onClick={async()=>{try{const blob:any=await xbGiftExportCodes(r.batch_id);const file=blob instanceof Blob?blob:new Blob([blob],{type:'text/plain'});const url=window.URL.createObjectURL(file);const link=document.createElement('a');link.href=url;link.download=`gift_cards_${r.batch_id}.txt`;link.click();window.URL.revokeObjectURL(url)}catch(e:any){message.error(e?.message||'导出失败')}}}>导出批次</Button>
@@ -225,7 +225,7 @@ const TrafficTab: React.FC = () => {
   const [userHistory,setUserHistory]=useState<any>()
   const refresh=async(page=1)=>{setLoading(true);try{const [logs,stat]=await Promise.all([xbTrafficLogs({current:page,page_size:20}),xbTrafficStats()]);setRows(parseRows(logs));setTotal(Number(logs?.total||0));setCurrent(page);setStats(stat?.data)}finally{setLoading(false)}}
   useEffect(()=>{refresh()},[])
-  return <Card title="流量重置管理" extra={<Button icon={<ReloadOutlined />} onClick={refresh}>刷新</Button>}>
+  return <Card title="流量重置管理" extra={<Button icon={<ReloadOutlined />} onClick={() => refresh(1)}>刷新</Button>}>
     <Row gutter={12} style={{marginBottom:16}}>{Object.entries(stats||{}).map(([k,v])=><Col xs={12} md={6} key={k}><Card size="small"><Statistic title={k} value={Number(v||0)}/></Card></Col>)}</Row>
     <Space wrap style={{marginBottom:12}}><Input placeholder="用户 ID" value={userId} onChange={e=>setUserId(e.target.value)} style={{width:140}}/><Input placeholder="重置原因（可选）" value={reason} onChange={e=>setReason(e.target.value)} style={{width:240}}/><Popconfirm title={`确认重置用户 ${userId} 的流量？`} onConfirm={async()=>{if(!/^\d+$/.test(userId)){message.error('请输入有效用户 ID');return}try{await xbTrafficResetUser({user_id:Number(userId),reason});message.success('流量重置成功');refresh()}catch(e:any){message.error(e?.message||'重置失败')}}}><Button danger>手动重置用户流量</Button></Popconfirm></Space>
     <Table rowKey="id" loading={loading} dataSource={rows} scroll={{x:true}} pagination={{current,pageSize:20,total,onChange:refresh}} columns={[
