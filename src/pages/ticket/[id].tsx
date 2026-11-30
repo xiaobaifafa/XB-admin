@@ -7,7 +7,7 @@ import { useDebounceFn, useUnmount, useInterval } from 'ahooks'
 import { ticketReply, ticket } from '@/services'
 import { userInfo } from '@/services/admin'
 import { notFoundPath } from '@/default'
-import classNames from 'classnames/bind'
+import classNames from 'classnames'
 import moment from 'moment'
 
 const TicketDetailPage: FC<IRouteComponentProps> = (props) => {
