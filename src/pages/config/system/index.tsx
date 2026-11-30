@@ -73,7 +73,7 @@ const ConfigSystemPage: FC = () => {
         planItems: plansResult.data,
         emailWhiteListEnable: Number(configsResult.data.site.email_whitelist_enable) === 1,
         emailWhiteListSuffix: configsResult.data.site.email_whitelist_suffix,
-        recaptchaEnable: Number(configsResult.data.site.recaptcha_enable) === 1,
+        recaptchaEnable: Number(configsResult.data.site.captcha_enable ?? configsResult.data.site.recaptcha_enable) === 1,
         recaptchaKey: configsResult.data.site.recaptcha_key ?? '',
         recaptchaSiteKey: configsResult.data.site.recaptcha_site_key ?? '',
         onChange: saveHandler,
