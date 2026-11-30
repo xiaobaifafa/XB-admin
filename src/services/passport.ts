@@ -18,13 +18,18 @@ export async function login(body: API.Passport.LoginParams, options?: Record<str
 
 export async function checkAuth(options?: Record<string, any>): Promise<API.Passport.CheckAuthResult | undefined> {
   if (!window.sessionStorage.getItem(authStorageKey)) return undefined
-  const result = await request<any>('/api/v1/user/info', {
+  const result = await request<any>('/api/v1/user/checkLogin', {
     method: 'GET',
     ...(options || {}),
   })
-  if (!result?.data) {
+  if (!result?.data?.is_login) {
     window.sessionStorage.removeItem(authStorageKey)
     return undefined
   }
-  return { data: { is_login: true, is_admin: Boolean((result.data as any).is_admin) } }
+  return {
+    data: {
+      is_login: Boolean(result.data.is_login),
+      is_admin: Boolean(result.data.is_admin),
+    },
+  }
 }
