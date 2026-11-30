@@ -15,6 +15,20 @@ export const xbMachineInstall = (id: number) => admin('server/machine/installCom
 export const xbMachineNodes = (machine_id: number) => admin('server/machine/nodes', { method: 'GET', params: { machine_id } })
 export const xbMachineHistory = (machine_id: number) => admin('server/machine/history', { method: 'GET', params: { machine_id, range_hours: 24 } })
 
+export const xbNodeSaveRaw = (body: any) => {
+  const data: any = { ...body }
+  data.type = data.type === 'v2ray' ? 'vmess' : data.type
+  data.group_ids = data.group_ids || data.group_id || []
+  delete data.group_id
+  ;['cipher', 'tls', 'network', 'networkSettings', 'tlsSettings', 'allow_insecure', 'server_name'].forEach((key) => delete data[key])
+  return admin('server/manage/save', { method: 'POST', headers: { 'Content-Type': apiContentType }, data })
+}
+export const xbNodeBatchDelete = (ids: number[]) => admin('server/manage/batchDelete', { method: 'POST', headers: { 'Content-Type': apiContentType }, data: { ids } })
+export const xbNodeBatchUpdate = (data: any) => admin('server/manage/batchUpdate', { method: 'POST', headers: { 'Content-Type': apiContentType }, data })
+export const xbNodeResetTraffic = (id: number) => admin('server/manage/resetTraffic', { method: 'POST', headers: { 'Content-Type': apiContentType }, data: { id } })
+export const xbNodeBatchResetTraffic = (ids: number[]) => admin('server/manage/batchResetTraffic', { method: 'POST', headers: { 'Content-Type': apiContentType }, data: { ids } })
+export const xbNodeGenerateEchKey = (public_name: string) => admin('server/manage/generateEchKey', { method: 'GET', params: { public_name } })
+
 export const xbRoutes = () => admin('server/route/fetch', { method: 'GET' })
 export const xbRouteSave = (data: any) => admin('server/route/save', { method: 'POST', ...json(data) })
 export const xbRouteDrop = (id: number) => admin('server/route/drop', { method: 'POST', ...json({ id }) })
