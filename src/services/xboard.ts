@@ -45,7 +45,7 @@ export const xbGiftUpdateCode = (data: any) => admin('gift-card/update-code', { 
 export const xbGiftDeleteCode = (id: number) => admin('gift-card/delete-code', { method: 'POST', ...json({ id }) })
 export const xbGiftUsages = (params: any = {}) => admin('gift-card/usages', { method: 'GET', params })
 export const xbGiftStats = (params: any = {}) => admin('gift-card/statistics', { method: 'GET', params })
-export const xbGiftExportCodes = (params: any = {}) => admin('gift-card/export-codes', { method: 'GET', params, responseType: 'blob', parseResponse: true })
+export const xbGiftExportCodes = (batchId: string) => admin('gift-card/export-codes', { method: 'GET', params: { batch_id: batchId }, responseType: 'blob', parseResponse: true })
 
 export const xbPlugins = (params: any = {}) => admin('plugin/getPlugins', { method: 'GET', params })
 export const xbPluginTypes = () => admin('plugin/types', { method: 'GET' })
