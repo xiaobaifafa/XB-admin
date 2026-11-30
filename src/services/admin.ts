@@ -622,7 +622,7 @@ export async function orderAssign(body: API.Admin.OrderAssignParams, options?: R
 export async function coupons(params: API.Admin.CouponsParams, options?: Record<string, any>) {
   return adminRequest<API.Admin.CouponsResult>('/coupon/fetch', {
     method: 'GET', params: { ...params, filter: toXBSimpleFilters((params as any).filter) },
-    paramsSerializer: (urlParams) => stringify(urlParams, {}), ...(options || {}),
+    paramsSerializer: (urlParams: Record<string, any>) => stringify(urlParams, {}), ...(options || {}),
   })
 }
 
@@ -648,7 +648,7 @@ export async function couponGenerate(body: Partial<API.Admin.CouponGenerateParam
 export async function orders(params: API.Admin.OrdersParams, options?: Record<string, any>) {
   const result = await adminRequest<any>('/order/fetch', {
     method: 'GET', params: { ...params, filter: toXBFilters((params as any).filter) },
-    paramsSerializer: (urlParams) => stringify(urlParams, {}), ...(options || {}),
+    paramsSerializer: (urlParams: Record<string, any>) => stringify(urlParams, {}), ...(options || {}),
   })
   if (!result?.data) return result
   return { ...result, data: result.data.map((item: any) => ({ ...item, cycle: item.period ?? item.cycle })) } as API.Admin.OrdersResult
