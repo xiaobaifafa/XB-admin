@@ -1,6 +1,7 @@
 import type { FC } from 'react'
 import { useIntl } from 'umi'
-import { Switch } from 'antd'
+import { Switch, Button, message } from 'antd'
+import { xbConfigTestSendMail } from '@/services/xboard'
 import { useRef, useState } from 'react'
 import { useDebounceFn } from 'ahooks'
 
@@ -57,6 +58,16 @@ const FormEmail: FC<Partial<formEmailProps>> = (props) => {
             </div>
           </div>
         </div>
+      </div>
+      <div className="px-4 pb-3">
+        <Button onClick={async () => {
+          try {
+            await xbConfigTestSendMail({})
+            message.success('测试邮件已发送到当前管理员邮箱')
+          } catch (error: any) {
+            message.error(error?.message || '测试邮件发送失败')
+          }
+        }}>发送测试邮件到管理员邮箱</Button>
       </div>
       <div>
         <div className="row p-4 border-bottom">
