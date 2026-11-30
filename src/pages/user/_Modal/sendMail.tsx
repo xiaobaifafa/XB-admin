@@ -29,13 +29,17 @@ const ModalSendMail: FC<modalSendMailProps> = (props) => {
   }, [filter])
 
   const submitHandler = async () => {
-    const sendMailResult = await userSendMail({ filter, subject, content })
-    if (sendMailResult === undefined) {
-      return
+    try {
+      const sendMailResult = await userSendMail({ filter, subject, content })
+      if (sendMailResult === undefined) {
+        return
+      }
+      message.success(intl.formatMessage({ id: 'module.user.action.send_email.message.success' }))
+      setDestroy(true)
+      onSubmitSuccess()
+    } catch (error: any) {
+      message.error(error?.message || '邮件发送失败')
     }
-    message.success(intl.formatMessage({ id: 'module.user.action.send_email.message.success' }))
-    setDestroy(true)
-    onSubmitSuccess()
   }
   return (
     <>
