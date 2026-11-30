@@ -184,7 +184,13 @@ const GiftTab: React.FC = () => {
         <Table rowKey="id" loading={codeLoading} dataSource={codes} scroll={{ x: true }} columns={[
           { title:'ID',dataIndex:'id' },{ title:'兑换码',dataIndex:'code' },{ title:'模板',dataIndex:'template_name' },{ title:'批次',dataIndex:'batch_id' },{ title:'状态',dataIndex:'status_name' },{ title:'使用者',dataIndex:'user_email' },{ title:'使用次数',render:(_:any,r:any)=>`${r.usage_count}/${r.max_usage}` },{ title:'操作',render:(_:any,r:any)=><Space wrap>
             <Button size="small" onClick={()=>{setCodeEditor(showJson({id:r.id,expires_at:r.expires_at,max_usage:r.max_usage}));setCodeEditorVisible(true)}}>编辑</Button>
-            <Button size="small" onClick={async()=>{try{const blob:any=await xbGiftExportCodes(r.batch_id);const file=blob instanceof Blob?blob:new Blob([blob],{type:'text/plain'});const url=window.URL.createObjectURL(file);const link=document.createElement('a');link.href=url;link.download=`gift_cards_${r.batch_id}.txt`;link.click();window.URL.revokeObjectURL(url)}catch(e:any){message.error(e?.message||'导出失败')}}}>导出批次</Button>
+            <Popconfirm
+              title="确认导出本批次兑换码？"
+              description="导出文件包含可直接兑换奖励的密钥，请妥善保管，避免泄露。"
+              onConfirm={async()=>{try{const blob:any=await xbGiftExportCodes(r.batch_id);const file=blob instanceof Blob?blob:new Blob([blob],{type:'text/plain'});const url=window.URL.createObjectURL(file);const link=document.createElement('a');link.href=url;link.download=`gift_cards_${r.batch_id}.txt`;link.click();window.setTimeout(()=>window.URL.revokeObjectURL(url),1000)}catch(e:any){message.error(e?.message||'导出失败')}}}
+            >
+              <Button size="small">导出批次</Button>
+            </Popconfirm>
             {Number(r.status)===3 ? <Button size="small" onClick={async()=>{await xbGiftToggleCode(r.id,'enable');refreshCodes(codePage)}}>启用</Button> : Number(r.status)===0 ? <Button size="small" onClick={async()=>{await xbGiftToggleCode(r.id,'disable');refreshCodes(codePage)}}>禁用</Button> : null}
             <Popconfirm title="确认删除兑换码？" onConfirm={async()=>{await xbGiftDeleteCode(r.id);refreshCodes()}}><Button size="small" danger>删除</Button></Popconfirm>
           </Space> }
