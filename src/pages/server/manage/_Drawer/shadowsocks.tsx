@@ -40,6 +40,10 @@ const DrawerShadowsocks: FC<drawerShadowsocksProps> = (props) => {
     if (node?.group_id !== undefined) {
       setGroupIds(node?.group_id)
     }
+    if (node?.cipher !== undefined) {
+      setCipher(node.cipher)
+    }
+    setParentID(node?.parent_id ?? 0)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -55,6 +59,7 @@ const DrawerShadowsocks: FC<drawerShadowsocksProps> = (props) => {
   const submitHandler = async () => {
     // console.log(tags, groupIds)
     const saveParams = {
+      ...(node || {}),
       id: node?.id,
       name: nameRef.current?.input.value,
       rate: rateRef.current?.input.value,
