@@ -18,7 +18,7 @@ const ModalAssignOrder: FC<modalAssignOrderProps> = (props) => {
   const { visible, onCancel, onSubmitSuccess, defaultUser, plans } = props
   const [cycle, setCycle] = useState('')
   const [email, setEmail] = useState(defaultUser?.email as string)
-  const [totalAmount, setTotalAmount] = useState(0)
+  const [totalAmount, setTotalAmount] = useState<number | undefined>(undefined)
   const [planID, setPlanID] = useState<number>(0)
   const [destroy, setDestroy] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -26,7 +26,7 @@ const ModalAssignOrder: FC<modalAssignOrderProps> = (props) => {
 
   const submitHandler = async () => {
     if (submitting) return
-    if (!email?.trim() || !planID || !cycle || !Number.isInteger(totalAmount) || totalAmount < 0) {
+    if (!email?.trim() || !planID || !cycle || !Number.isInteger(totalAmount) || (totalAmount as number) < 0) {
       message.error('请填写有效邮箱、套餐、周期和非负金额')
       return
     }
@@ -36,7 +36,7 @@ const ModalAssignOrder: FC<modalAssignOrderProps> = (props) => {
       const orderAssignResult = await orderAssign({
         email,
         cycle,
-        total_amount: totalAmount,
+        total_amount: totalAmount as number,
         plan_id: planID,
       })
 
@@ -157,7 +157,7 @@ const ModalAssignOrder: FC<modalAssignOrderProps> = (props) => {
             min={0}
             step="0.01"
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-              setTotalAmount(Number(e.target.value).valueOf() * 100)
+              setTotalAmount(e.target.value === '' ? undefined : Math.round(Number(e.target.value) * 100))
             }}
           />
         </div>
