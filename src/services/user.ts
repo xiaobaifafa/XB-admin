@@ -9,8 +9,14 @@ export async function userInfo(options?: Record<string, any>) {
   })
 }
 
-export async function logout(_options?: Record<string, any>) {
-  // XBoard does not expose a V1 logout route; clear this browser session token.
-  window.sessionStorage.removeItem(authStorageKey)
-  return { data: true } as API.User.LogoutResult
+export async function logout(options?: Record<string, any>) {
+  try {
+    return await request<API.User.LogoutResult>('/api/v1/passport/auth/logout', {
+      method: 'POST',
+      ...(options || {}),
+    })
+  } finally {
+    // Always clear this browser's credentials, even if the revocation request fails.
+    window.sessionStorage.removeItem(authStorageKey)
+  }
 }
