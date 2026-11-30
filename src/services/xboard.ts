@@ -178,4 +178,3 @@ export const xbPaymentShow = (id: number) => admin('payment/show', { method: 'PO
 export const xbPaymentSort = (ids: number[]) => admin('payment/sort', { method: 'POST', headers: { 'Content-Type': apiContentType }, data: { ids } })
 export const xbQueueMasters = () => admin('system/getQueueMasters', { method: 'GET' })
 export const xbGiftExportCodes = (batch_id: string) => admin('gift-card/export-codes', { method: 'GET', params: { batch_id }, responseType: 'blob', parseResponse: true })
-export const xbTrafficUserHistory = (userId: number) => admin(`traffic-reset/user/${userId}/history`, { method: 'GET' })
