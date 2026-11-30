@@ -35,26 +35,34 @@ const prettyTime = (value: any) => {
 
 type JsonTableProps = {
   title: string
-  load: () => Promise<any>
+  load: (page?: number) => Promise<any>
+  serverPaginated?: boolean
   save: (data: any) => Promise<any>
   remove?: (row: any) => Promise<any>
   columns: string[]
   createValue?: Record<string, any>
   extraActions?: (row: any, refresh: () => void) => React.ReactNode
 }
-const JsonTable: React.FC<JsonTableProps> = ({ title, load, save, remove, columns, createValue, extraActions }) => {
+const JsonTable: React.FC<JsonTableProps> = ({ title, load, save, remove, columns, createValue, extraActions, serverPaginated = false }) => {
   const [rows, setRows] = useState<any[]>([])
   const [loading, setLoading] = useState(false)
   const [visible, setVisible] = useState(false)
   const [editor, setEditor] = useState('{}')
   const [editing, setEditing] = useState(false)
   const [page, setPage] = useState(1)
-  const refresh = async () => {
+  const [total, setTotal] = useState(0)
+  const refresh = async (nextPage = 1) => {
     setLoading(true)
-    try { setRows(parseRows(await load())) } catch (error: any) { message.error(error?.message || '加载失败') }
+    try {
+      const result: any = await load(nextPage)
+      const nextRows = parseRows(result)
+      setRows(nextRows)
+      setTotal(Number(result?.total ?? nextRows.length))
+      setPage(nextPage)
+    } catch (error: any) { message.error(error?.message || '加载失败') }
     finally { setLoading(false) }
   }
-  useEffect(() => { refresh() }, [])
+  useEffect(() => { refresh(1) }, [])
   const open = (row?: any) => {
     setEditing(Boolean(row))
     setEditor(showJson(row ?? createValue ?? {}))
@@ -89,7 +97,7 @@ const JsonTable: React.FC<JsonTableProps> = ({ title, load, save, remove, column
     </Space>,
   } as any)
   return <Card title={title} extra={<Space><Button icon={<ReloadOutlined />} onClick={refresh}>刷新</Button><Button type="primary" icon={<PlusOutlined />} onClick={() => open()}>新增</Button></Space>}>
-    <Table rowKey={(row) => row.id ?? row.code ?? row.name ?? JSON.stringify(row)} size="small" loading={loading} dataSource={rows} columns={tableColumns as any} scroll={{ x: true }} pagination={{ current: page, pageSize: 15, showSizeChanger: false, onChange: setPage }} />
+    <Table rowKey={(row) => row.id ?? row.code ?? row.name ?? JSON.stringify(row)} size="small" loading={loading} dataSource={rows} columns={tableColumns as any} scroll={{ x: true }} pagination={{ current: page, pageSize: 15, total: serverPaginated ? total : rows.length, showSizeChanger: false, onChange: (nextPage) => serverPaginated ? refresh(nextPage) : setPage(nextPage) }} />
     <Modal title={editing ? '编辑' : '新增'} open={visible} onCancel={() => setVisible(false)} onOk={submit} width={760} okText="保存">
       <Alert type="info" showIcon message="按 XBoard 接口字段编辑 JSON。未知字段请保留，避免覆盖后端配置。" style={{ marginBottom: 12 }} />
       <TextArea value={editor} onChange={(e) => setEditor(e.target.value)} rows={18} spellCheck={false} />
@@ -160,7 +168,7 @@ const GiftTab: React.FC = () => {
     setUsages(parseRows(result)); setUsageTotal(Number(result?.total || 0)); setUsagePage(page)
   }
   useEffect(() => { if (tab === 'codes') refreshCodes(); if (tab === 'usages') refreshUsages() }, [tab])
-  const templates = <JsonTable title="礼品卡模板" load={() => xbGiftTemplates()} columns={['id','name','type_name','status','codes_count','used_count','sort']} createValue={{ name: '', description: '', type: 1, status: true, conditions: {}, rewards: {}, limits: {}, special_config: {}, theme_color: '#1890ff', sort: 0 }} save={async (v) => v.id ? xbGiftTemplateUpdate(v) : xbGiftTemplateCreate(v)} remove={row => xbGiftTemplateDelete(row.id)} />
+  const templates = <JsonTable title="礼品卡模板" load={(page) => xbGiftTemplates({ page, per_page: 15 })} serverPaginated columns={['id','name','type_name','status','codes_count','used_count','sort']} createValue={{ name: '', description: '', type: 1, status: true, conditions: {}, rewards: {}, limits: {}, special_config: {}, theme_color: '#1890ff', sort: 0 }} save={async (v) => v.id ? xbGiftTemplateUpdate(v) : xbGiftTemplateCreate(v)} remove={row => xbGiftTemplateDelete(row.id)} />
   return <Card title="礼品卡管理">
     <Alert type="info" message="礼品卡类型" description={showJson(types)} style={{marginBottom:12}} />
     <Row gutter={12} style={{ marginBottom: 16 }}>
