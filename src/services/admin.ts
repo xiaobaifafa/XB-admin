@@ -546,16 +546,24 @@ export async function users(params: API.Admin.UsersParams, options?: Record<stri
 }
 
 export async function userDumpCSV(body: API.Admin.UserDumpCSVParams, options?: Record<string, any>) {
+  const filter = (body as any).filter
+  if (filter !== undefined && (!Array.isArray(filter) || filter.length === 0)) {
+    throw new Error('筛选导出必须提供非空筛选条件')
+  }
   return adminRequest('/user/dumpCSV', {
     method: 'POST', responseType: 'blob', parseResponse: true,
-    data: { ...(body as any), filter: toXBFilters((body as any).filter) }, ...(options || {}),
+    data: { ...(body as any), scope: filter === undefined ? 'all' : 'filtered', filter: toXBFilters(filter) }, ...(options || {}),
   })
 }
 
 export async function userSendMail(body: API.Admin.UserSendMailParams, options?: Record<string, any>) {
+  const filter = (body as any).filter
+  if (filter !== undefined && (!Array.isArray(filter) || filter.length === 0)) {
+    throw new Error('筛选发送必须提供非空筛选条件')
+  }
   return adminRequest<API.Admin.UserSendMailResult>('/user/sendMail', {
     method: 'POST', headers: { 'Content-Type': apiContentType },
-    data: { ...(body as any), filter: toXBFilters((body as any).filter) }, ...(options || {}),
+    data: { ...(body as any), scope: filter === undefined ? 'all' : 'filtered', filter: toXBFilters(filter) }, ...(options || {}),
   })
 }
 
