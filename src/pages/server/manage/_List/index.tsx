@@ -1,7 +1,7 @@
 import './style.less'
 import type { FC } from 'react'
 import { useIntl, Link, useModel } from 'umi'
-import { Table, Tag, Space, Divider, Switch, Tooltip, Badge, Menu, Dropdown, message } from 'antd'
+import { Table, Tag, Space, Divider, Switch, Tooltip, Badge, Menu, Dropdown, message, Modal, Input } from 'antd'
 import {
   DragOutlined,
   QuestionCircleOutlined,
@@ -13,6 +13,7 @@ import {
 import { SortableContainer, SortableElement, SortableHandle } from 'react-sortable-hoc'
 import React, { useState } from 'react'
 import { nodeUpdate, nodeDrop, nodeCopy } from '@/services'
+import { xbNodeSaveRaw } from '@/services/xboard'
 import lodash from 'lodash'
 import { arrayMoveImmutable } from 'array-move'
 import DrawerShadowsocks from '../_Drawer/shadowsocks'
@@ -37,6 +38,8 @@ const List: FC<listProps> = (props) => {
   const [drawerTrojanVisible, setDrawerTrojanVisible] = useState(false)
   const [drawerV2rayVisible, setDrawerV2rayVisible] = useState(false)
   const [editNode, setEditNode] = useState<API.Admin.NodeItem>()
+  const [jsonEditVisible, setJsonEditVisible] = useState(false)
+  const [jsonEditor, setJsonEditor] = useState('{}')
 
   const {
     dataSource,
@@ -101,6 +104,22 @@ const List: FC<listProps> = (props) => {
                   <Space>
                     <FormOutlined style={{ verticalAlign: '0.05rem' }} />
                     {intl.formatMessage({ id: 'module.server.manage.list.column.action.edit' })}
+                  </Space>
+                </Link>
+              </Menu.Item>
+              <Menu.Item key="edit-json">
+                <Link
+                  to=""
+                  onClick={(e: React.MouseEvent) => {
+                    e.preventDefault()
+                    setEditNode(dragHandleProps)
+                    setJsonEditor(JSON.stringify(dragHandleProps, null, 2))
+                    setJsonEditVisible(true)
+                  }}
+                >
+                  <Space>
+                    <FormOutlined style={{ verticalAlign: '0.05rem' }} />
+                    XBoard 完整配置编辑
                   </Space>
                 </Link>
               </Menu.Item>
@@ -411,6 +430,32 @@ const List: FC<listProps> = (props) => {
           key={`v2ray-${editNode.id}`}
         />
       )}
+      <Modal
+        title="XBoard 完整节点配置"
+        open={jsonEditVisible}
+        onCancel={() => setJsonEditVisible(false)}
+        width={820}
+        onOk={async () => {
+          try {
+            const value = JSON.parse(jsonEditor)
+            await xbNodeSaveRaw(value)
+            message.success('节点配置已保存')
+            setJsonEditVisible(false)
+            onEditItemSuccess()
+          } catch (error: any) {
+            message.error(error?.message || 'JSON 格式错误或保存失败')
+          }
+        }}
+      >
+        <Alert
+          type="warning"
+          showIcon
+          message="直接编辑 XBoard 原始节点字段"
+          description="可配置 VLESS、Hysteria、TUIC、AnyTLS、Mieru、uTLS、Reality、ECH、路由组、机器关联、时间倍率和自定义出站等字段。保存时请勿删除必填字段。"
+          style={{ marginBottom: 12 }}
+        />
+        <Input.TextArea value={jsonEditor} onChange={(event) => setJsonEditor(event.target.value)} rows={22} spellCheck={false} />
+      </Modal>
     </>
   )
 }
