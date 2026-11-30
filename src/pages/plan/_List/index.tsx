@@ -133,6 +133,11 @@ const List: FC<listProps> = (props) => {
     await planUpdate({ id: record.id, renew: Number(checked).valueOf() })
   }
 
+  const sellChangeHandler = async (record: API.Admin.PlanItem, checked: boolean) => {
+    await planUpdate({ id: record.id, sell: Number(checked).valueOf() })
+    onEditItemSuccess()
+  }
+
   return (
     <>
       <Table
@@ -195,6 +200,18 @@ const List: FC<listProps> = (props) => {
           }}
         />
         <Column
+          title="可购买"
+          key="sell"
+          dataIndex="sell"
+          render={(sell: number, record: API.Admin.PlanItem) => (
+            <Switch
+              checked={Boolean(sell)}
+              onChange={(checked) => sellChangeHandler(record, checked)}
+              size="small"
+            />
+          )}
+        />
+        <Column
           title={intl.formatMessage({ id: 'module.plan.list.column.name' })}
           key="name"
           dataIndex="name"
@@ -211,6 +228,12 @@ const List: FC<listProps> = (props) => {
               </Space>
             )
           }}
+        />
+        <Column
+          title="有效用户"
+          key="active_users_count"
+          dataIndex="active_users_count"
+          render={(count: number) => <Space><UserOutlined />{count ?? 0}</Space>}
         />
         <Column
           title={intl.formatMessage({ id: 'module.plan.list.column.transfer_enable' })}
