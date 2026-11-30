@@ -193,7 +193,7 @@ const DrawerTrojan: FC<drawerTrojanProps> = (props) => {
               placeholder={intl.formatMessage({
                 id: 'module.server.manage.server_port.placeholder',
               })}
-              type="number"
+              type="text"
               ref={serverPortRef}
               defaultValue={node?.server_port}
             />
