@@ -228,14 +228,43 @@ const SystemTab: React.FC = () => {
   const [audit,setAudit]=useState<any[]>([])
   const [failed,setFailed]=useState<any[]>([])
   const [masters,setMasters]=useState<any[]>([])
-  const refresh=async()=>{const [s,q,w,m,a,f]=await Promise.all([xbSystemStatus(),xbQueueStats(),xbQueueWorkload(),xbQueueMasters(),xbAuditLogs(),xbFailedJobs()]);setStatus(s?.data);setQueue(q?.data);setWorkload(parseRows(w));setMasters(parseRows(m));setAudit(parseRows(a));setFailed(parseRows(f))}
+  const [auditTotal,setAuditTotal]=useState(0)
+  const [failedTotal,setFailedTotal]=useState(0)
+  const [auditPage,setAuditPage]=useState(1)
+  const [failedPage,setFailedPage]=useState(1)
+  const [loading,setLoading]=useState(false)
+  const loadAudit=async(page:number)=>{
+    const result:any=await xbAuditLogs({current:page,page_size:20})
+    setAudit(parseRows(result));setAuditTotal(Number(result?.total||0));setAuditPage(page)
+  }
+  const loadFailed=async(page:number)=>{
+    const result:any=await xbFailedJobs({current:page,page_size:20})
+    setFailed(parseRows(result));setFailedTotal(Number(result?.total||0));setFailedPage(page)
+  }
+  const refresh=async()=>{
+    setLoading(true)
+    try{
+      const [s,q,w,m]=await Promise.all([xbSystemStatus(),xbQueueStats(),xbQueueWorkload(),xbQueueMasters()])
+      setStatus(s?.data);setQueue(q?.data);setWorkload(parseRows(w));setMasters(parseRows(m))
+      await Promise.all([loadAudit(1),loadFailed(1)])
+    }catch(error:any){message.error(error?.message||'系统状态加载失败')}
+    finally{setLoading(false)}
+  }
   useEffect(()=>{refresh()},[])
-  return <Card title="系统状态与审计" extra={<Button icon={<ReloadOutlined />} onClick={refresh}>刷新</Button>}>
-    <Row gutter={12} style={{marginBottom:16}}><Col xs={12} md={6}><Card size="small"><Statistic title="计划任务" value={status?.schedule?'正常':'异常'} /></Card></Col><Col xs={12} md={6}><Card size="small"><Statistic title="Horizon" value={status?.horizon?'正常':'异常'} /></Card></Col><Col xs={12} md={6}><Card size="small"><Statistic title="失败任务" value={queue?.failedJobs??0}/></Card></Col><Col xs={12} md={6}><Card size="small"><Statistic title="进程数" value={queue?.processes??0}/></Card></Col></Row>
+  return <Card title="系统状态与审计" extra={<Button icon={<ReloadOutlined />} onClick={refresh} loading={loading}>刷新</Button>}>
+    <Row gutter={[12,12]} style={{marginBottom:16}}>
+      <Col xs={12} md={6}><Card size="small"><Statistic title="计划任务" value={status?.schedule?'正常':'异常'} /></Card></Col>
+      <Col xs={12} md={6}><Card size="small"><Statistic title="Horizon" value={status?.horizon?'正常':'异常'} /></Card></Col>
+      <Col xs={12} md={6}><Card size="small"><Statistic title="失败任务" value={queue?.failedJobs??0}/></Card></Col>
+      <Col xs={12} md={6}><Card size="small"><Statistic title="最近任务" value={queue?.recentJobs??0}/></Card></Col>
+      <Col xs={12} md={6}><Card size="small"><Statistic title="每分钟处理任务" value={queue?.jobsPerMinute??0}/></Card></Col>
+      <Col xs={12} md={6}><Card size="small"><Statistic title="进程数" value={queue?.processes??0}/></Card></Col>
+      <Col xs={12} md={6}><Card size="small"><Statistic title="暂停 Supervisor" value={queue?.pausedMasters??0}/></Card></Col>
+    </Row>
     <Tabs>
       <Tabs.TabPane tab="队列负载" key="workload"><Table rowKey={(r:any)=>r.name} dataSource={workload} columns={Object.keys(workload[0]||{}).map(k=>({title:k,dataIndex:k}))}/></Tabs.TabPane>
-      <Tabs.TabPane tab="审计日志" key="audit"><Table rowKey="id" dataSource={audit} scroll={{x:true}} columns={['id','admin_id','action','uri','ip','created_at','request_data'].map(k=>({title:k,dataIndex:k,render:(v:any)=>typeof v==='object'?showJson(v):String(v??'-')}))}/></Tabs.TabPane>
-      <Tabs.TabPane tab="失败任务" key="failed"><Table rowKey={(r:any)=>r.id||r.uuid} dataSource={failed} scroll={{x:true}} columns={Object.keys(failed[0]||{}).map(k=>({title:k,dataIndex:k,render:(v:any)=>typeof v==='object'?showJson(v):String(v??'-')}))}/></Tabs.TabPane>
+      <Tabs.TabPane tab="审计日志" key="audit"><Table rowKey="id" dataSource={audit} scroll={{x:true}} pagination={{current:auditPage,pageSize:20,total:auditTotal,onChange:loadAudit}} columns={['id','admin_id','action','uri','ip','created_at','request_data'].map(k=>({title:k,dataIndex:k,render:(v:any)=>typeof v==='object'?showJson(v):String(v??'-')}))}/></Tabs.TabPane>
+      <Tabs.TabPane tab="失败任务" key="failed"><Table rowKey={(r:any)=>r.id||r.uuid} dataSource={failed} scroll={{x:true}} pagination={{current:failedPage,pageSize:20,total:failedTotal,onChange:loadFailed}} columns={Object.keys(failed[0]||{}).map(k=>({title:k,dataIndex:k,render:(v:any)=>typeof v==='object'?showJson(v):String(v??'-')}))}/></Tabs.TabPane>
       <Tabs.TabPane tab="Supervisor" key="masters"><Table rowKey={(r:any)=>r.name||r.pid} dataSource={masters} columns={Object.keys(masters[0]||{}).map(k=>({title:k,dataIndex:k,render:(v:any)=>typeof v==='object'?showJson(v):String(v??'-')}))}/></Tabs.TabPane>
       <Tabs.TabPane tab="队列统计" key="queue"><pre>{showJson(queue)}</pre></Tabs.TabPane>
     </Tabs>
