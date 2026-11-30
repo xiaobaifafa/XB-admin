@@ -1,6 +1,5 @@
 import { request } from 'umi'
 import { adminApiPrefix, apiContentType } from '@/default'
-import { stringify } from 'qs'
 
 const admin = (path: string, options: Record<string, any> = {}) =>
   request(`${adminApiPrefix}/${path.replace(/^\/+/, '')}`, options)
@@ -85,94 +84,4 @@ export const xbThemeUpload = (file: File) => {
   return admin('theme/upload', { method: 'POST', data })
 }
 
-/**
- * Aggregate inviter statistics from XBoard's canonical user and order APIs.
- * A referred user is counted as paid when at least one order is not pending (0)
- * or cancelled (2).
- */
-export const xbInviteStats = async () => {
-  const users: any[] = []
-  let current = 1
-  let total = 0
-  do {
-    const page: any = await admin('user/fetch', { method: 'GET', params: { current, pageSize: 1000 } })
-    const data = Array.isArray(page?.data) ? page.data : []
-    users.push(...data)
-    total = Number(page?.total ?? users.length)
-    current += 1
-  } while (users.length < total && current <= 201)
-
-  const inviterMap = new Map<number, any>()
-  const inviteeIds: number[] = []
-  const userById = new Map(users.map((user) => [Number(user.id), user]))
-  users.forEach((user) => {
-    const inviterId = Number(user.invite_user_id || 0)
-    if (inviterId > 0) {
-      inviteeIds.push(Number(user.id))
-      const row = inviterMap.get(inviterId) || {
-        inviter_id: inviterId,
-        inviter_email: userById.get(inviterId)?.email || user.invite_user?.email || `用户 #${inviterId}`,
-        invite_count: 0,
-        paid_count: 0,
-        unpaid_count: 0,
-      }
-      row.invite_count += 1
-      inviterMap.set(inviterId, row)
-    }
-  })
-
-  const paidUsers = new Set<number>()
-  for (let offset = 0; offset < inviteeIds.length; offset += 100) {
-    const ids = inviteeIds.slice(offset, offset + 100)
-    let pageNumber = 1
-    let batchTotal = 0
-    let batchRead = 0
-    do {
-      const page: any = await admin('order/fetch', {
-        method: 'GET',
-        params: { current: pageNumber, pageSize: 1000, filter: [{ id: 'user_id', value: ids }] },
-        paramsSerializer: (params) => stringify(params, { arrayFormat: 'indices' }),
-      })
-      const data = Array.isArray(page?.data) ? page.data : []
-      data.forEach((order: any) => {
-        if (![0, 2].includes(Number(order.status))) paidUsers.add(Number(order.user_id))
-      })
-      batchRead += data.length
-      batchTotal = Number(page?.total ?? batchRead)
-      pageNumber += 1
-    } while (batchRead < batchTotal && pageNumber <= 201)
-  }
-
-  users.forEach((user) => {
-    const inviterId = Number(user.invite_user_id || 0)
-    const row = inviterMap.get(inviterId)
-    if (row && paidUsers.has(Number(user.id))) row.paid_count += 1
-  })
-  inviterMap.forEach((row) => {
-    row.unpaid_count = row.invite_count - row.paid_count
-    row.paid_rate = row.invite_count ? Number((row.paid_count / row.invite_count * 100).toFixed(1)) : 0
-  })
-
-  return {
-    data: Array.from(inviterMap.values()).sort((a, b) => b.invite_count - a.invite_count),
-    meta: { users_loaded: users.length, total_users: total, complete: users.length >= total },
-  }
-}
-
-export const xbConfigTestSendMail = (data: any) => admin('config/testSendMail', { method: 'POST', headers: { 'Content-Type': apiContentType }, data })
-export const xbOrderDetail = (data: any) => admin('order/detail', { method: 'POST', headers: { 'Content-Type': apiContentType }, data })
-export const xbUserDestroy = (data: any) => admin('user/destroy', { method: 'POST', headers: { 'Content-Type': apiContentType }, data })
-export const xbStatSummary = () => admin('stat/getStats', { method: 'GET' })
-export const xbServerYesterdayRank = () => admin('stat/getServerYesterdayRank', { method: 'GET' })
-export const xbUserTrafficStats = (params: any) => admin('stat/getStatUser', { method: 'GET', params })
-export const xbStatRecords = (params: any = {}) => admin('stat/getStatRecord', { method: 'GET', params })
-export const xbTrafficRank = (params: any = {}) => admin('stat/getTrafficRank', { method: 'GET', params })
-export const xbNoticeShow = (id: number) => admin('notice/show', { method: 'POST', headers: { 'Content-Type': apiContentType }, data: { id } })
-export const xbNoticeSort = (ids: number[]) => admin('notice/sort', { method: 'POST', headers: { 'Content-Type': apiContentType }, data: { ids } })
-export const xbCouponShow = (id: number) => admin('coupon/show', { method: 'POST', headers: { 'Content-Type': apiContentType }, data: { id } })
-export const xbCouponUpdate = (data: any) => admin('coupon/update', { method: 'POST', headers: { 'Content-Type': apiContentType }, data })
-export const xbKnowledgeCategories = () => admin('knowledge/getCategory', { method: 'GET' })
-export const xbPaymentShow = (id: number) => admin('payment/show', { method: 'POST', headers: { 'Content-Type': apiContentType }, data: { id } })
-export const xbPaymentSort = (ids: number[]) => admin('payment/sort', { method: 'POST', headers: { 'Content-Type': apiContentType }, data: { ids } })
-export const xbQueueMasters = () => admin('system/getQueueMasters', { method: 'GET' })
-export const xbGiftExportCodes = (batch_id: string) => admin('gift-card/export-codes', { method: 'GET', params: { batch_id }, responseType: 'blob', parseResponse: true })
+export const xbInviteStats = (params: any = {}) => admin('user/inviteStats', { method: 'GET', params })
