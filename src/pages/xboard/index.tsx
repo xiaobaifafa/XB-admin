@@ -183,7 +183,7 @@ const GiftTab: React.FC = () => {
         <Space style={{ marginBottom: 12 }}><Input placeholder="按批次号筛选" value={filter} onChange={e => setFilter(e.target.value)} /><Button onClick={() => refreshCodes(1)}>查询</Button><Button type="primary" onClick={() => setGenerateVisible(true)}>批量生成</Button></Space>
         <Table rowKey="id" loading={codeLoading} dataSource={codes} scroll={{ x: true }} columns={[
           { title:'ID',dataIndex:'id' },{ title:'兑换码',dataIndex:'code' },{ title:'模板',dataIndex:'template_name' },{ title:'批次',dataIndex:'batch_id' },{ title:'状态',dataIndex:'status_name' },{ title:'使用者',dataIndex:'user_email' },{ title:'使用次数',render:(_:any,r:any)=>`${r.usage_count}/${r.max_usage}` },{ title:'操作',render:(_:any,r:any)=><Space wrap>
-            <Button size="small" onClick={()=>{setCodeEditor(showJson({id:r.id,expires_at:r.expires_at,max_usage:r.max_usage,status:r.status}));setCodeEditorVisible(true)}}>编辑</Button>
+            <Button size="small" onClick={()=>{setCodeEditor(showJson({id:r.id,expires_at:r.expires_at,max_usage:r.max_usage}));setCodeEditorVisible(true)}}>编辑</Button>
             <Button size="small" onClick={async()=>{try{const blob:any=await xbGiftExportCodes(r.batch_id);const file=blob instanceof Blob?blob:new Blob([blob],{type:'text/plain'});const url=window.URL.createObjectURL(file);const link=document.createElement('a');link.href=url;link.download=`gift_cards_${r.batch_id}.txt`;link.click();window.URL.revokeObjectURL(url)}catch(e:any){message.error(e?.message||'导出失败')}}}>导出批次</Button>
             {Number(r.status)===3 ? <Button size="small" onClick={async()=>{await xbGiftToggleCode(r.id,'enable');refreshCodes(codePage)}}>启用</Button> : Number(r.status)===0 ? <Button size="small" onClick={async()=>{await xbGiftToggleCode(r.id,'disable');refreshCodes(codePage)}}>禁用</Button> : null}
             <Popconfirm title="确认删除兑换码？" onConfirm={async()=>{await xbGiftDeleteCode(r.id);refreshCodes()}}><Button size="small" danger>删除</Button></Popconfirm>
@@ -194,7 +194,7 @@ const GiftTab: React.FC = () => {
       <Tabs.TabPane tab="统计" key="stats"><pre>{showJson(stats)}</pre><Button onClick={async()=>setStats((await xbGiftStats())?.data)}>刷新统计</Button></Tabs.TabPane>
     </Tabs>
     <Modal title="编辑兑换码" open={codeEditorVisible} onCancel={()=>setCodeEditorVisible(false)} onOk={async()=>{try{await xbGiftUpdateCode(JSON.parse(codeEditor));message.success('兑换码已更新');setCodeEditorVisible(false);refreshCodes(codePage)}catch(e:any){message.error(e?.message||'JSON 格式错误或更新失败')}}} width={620}>
-      <Alert type="info" message="可修改 expires_at（Unix 时间戳）、max_usage 和 status（0 未使用、1 已使用、2 已过期、3 已禁用）。" style={{marginBottom:12}} />
+      <Alert type="info" message="可修改 expires_at（Unix 时间戳）和 max_usage。兑换码状态只能通过启用/禁用操作变更，不能直接覆盖已使用状态。" style={{marginBottom:12}} />
       <TextArea rows={8} value={codeEditor} onChange={e=>setCodeEditor(e.target.value)} />
     </Modal>
     <Modal title="批量生成兑换码" open={generateVisible} onCancel={()=>setGenerateVisible(false)} onOk={async()=>{try{const r=await xbGiftGenerate(JSON.parse(generateText));message.success(r?.data?.message||'生成成功');setGenerateVisible(false);setTab('codes');refreshCodes()}catch(e:any){message.error(e?.message||'生成失败')}}} width={650}><Alert type="warning" message="单次最多生成 10000 个兑换码，请确认模板 ID 和数量。" /><TextArea rows={10} value={generateText} onChange={e=>setGenerateText(e.target.value)} /></Modal>
