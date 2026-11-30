@@ -21,23 +21,37 @@ const ModalAssignOrder: FC<modalAssignOrderProps> = (props) => {
   const [totalAmount, setTotalAmount] = useState(0)
   const [planID, setPlanID] = useState<number>(0)
   const [destroy, setDestroy] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
   const intl = useIntl()
 
   const submitHandler = async () => {
-    const orderAssignResult = await orderAssign({
-      email,
-      cycle,
-      total_amount: totalAmount,
-      plan_id: planID,
-    })
-
-    if (orderAssignResult === undefined) {
+    if (submitting) return
+    if (!email?.trim() || !planID || !cycle || !Number.isInteger(totalAmount) || totalAmount < 0) {
+      message.error('请填写有效邮箱、套餐、周期和非负金额')
       return
     }
 
-    message.success(intl.formatMessage({ id: 'common.modal.assign_order.message.success' }))
-    setDestroy(true)
-    onSubmitSuccess()
+    setSubmitting(true)
+    try {
+      const orderAssignResult = await orderAssign({
+        email,
+        cycle,
+        total_amount: totalAmount,
+        plan_id: planID,
+      })
+
+      if (orderAssignResult === undefined) {
+        return
+      }
+
+      message.success(intl.formatMessage({ id: 'common.modal.assign_order.message.success' }))
+      setDestroy(true)
+      onSubmitSuccess()
+    } catch (error: any) {
+      message.error(error?.message || '订单分配失败')
+    } finally {
+      setSubmitting(false)
+    }
   }
   return (
     <>
@@ -45,6 +59,7 @@ const ModalAssignOrder: FC<modalAssignOrderProps> = (props) => {
         title={intl.formatMessage({ id: 'common.modal.assign_order.modal.title' })}
         visible={visible}
         onOk={submitHandler}
+        confirmLoading={submitting}
         onCancel={onCancel}
         destroyOnClose={destroy}
       >
@@ -139,6 +154,8 @@ const ModalAssignOrder: FC<modalAssignOrderProps> = (props) => {
             })}
             addonAfter="￥"
             type="number"
+            min={0}
+            step="0.01"
             onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
               setTotalAmount(Number(e.target.value).valueOf() * 100)
             }}
