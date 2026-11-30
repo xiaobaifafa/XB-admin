@@ -151,7 +151,7 @@ export async function plans(options?: Record<string, any>) {
   if (!result?.data) return result
   return { ...result, data: result.data.map((plan: any) => {
     const legacyPrices: Record<string, any> = {}
-    Object.entries(legacyPlanPeriods).forEach(([legacy, period]) => { legacyPrices[legacy] = plan.prices?.[period] ?? null })
+    Object.entries(legacyPlanPeriods).forEach(([legacy, period]) => { legacyPrices[legacy] = plan.prices?.[period] == null ? null : Math.round(Number(plan.prices[period]) * 100) })
     return {
       ...plan,
       ...legacyPrices,
@@ -193,7 +193,7 @@ export async function planSave(body: Partial<API.Admin.PlanSaveParams>, options?
   const data: Record<string, any> = { ...(body as any), prices: { ...((body as any).prices || {}) } }
   Object.entries(legacyPlanPeriods).forEach(([legacy, period]) => {
     const value = data[legacy]
-    if (value !== undefined && value !== null && value !== '') data.prices[period] = Number(value)
+    if (value !== undefined && value !== null && value !== '') data.prices[period] = Number(value) / 100
     delete data[legacy]
   })
   return adminRequest<API.Admin.PlanSaveResult>('/plan/save', {
