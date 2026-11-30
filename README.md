@@ -21,3 +21,12 @@ $ yarn start
 ```bash
 $ yarn build
 ```
+## Runtime configuration
+
+The production build copies `env.example.js` to `dist/env.js`. For a standalone deployment, edit `dist/env.js` to set the site title, API host, theme, and background. The generated HTML loads this file synchronously before the application bundle reads `window.settings`.
+
+When the backend injects `window.settings`, the runtime defaults preserve those existing values rather than replacing them.
+
+## Dependency installation
+
+Use Yarn to install dependencies and commit the generated `yarn.lock` file. The lockfile is intentionally not ignored so builds can be reproduced with a frozen dependency tree.
