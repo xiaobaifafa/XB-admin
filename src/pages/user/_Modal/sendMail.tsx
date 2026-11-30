@@ -1,6 +1,6 @@
 import type { FC, ChangeEvent } from 'react'
 import { useIntl } from 'umi'
-import { Modal, Input, message, Select } from 'antd'
+import { Alert, Modal, Input, message, Select } from 'antd'
 import { userSendMail } from '@/services'
 import { useState, useEffect } from 'react'
 
@@ -23,9 +23,7 @@ const ModalSendMail: FC<modalSendMailProps> = (props) => {
   const intl = useIntl()
 
   useEffect(() => {
-    if (filter !== undefined) {
-      setAddressee(1)
-    }
+    setAddressee(filter === undefined ? 0 : 1)
   }, [filter])
 
   const submitHandler = async () => {
@@ -50,9 +48,16 @@ const ModalSendMail: FC<modalSendMailProps> = (props) => {
         onCancel={onCancel}
         destroyOnClose={destroy}
       >
+        <Alert
+          type={filter === undefined ? 'warning' : 'info'}
+          showIcon
+          message={filter === undefined ? '当前收件范围：全部用户' : '当前收件范围：符合筛选条件的用户'}
+          description={filter === undefined ? '这将向所有用户发送邮件，请确认内容、收件范围和发送时间。' : '邮件只会发送给当前筛选结果，不会发送给其他用户。'}
+          style={{ marginBottom: 16 }}
+        />
         <div className="form-group">
           <label>{intl.formatMessage({ id: 'module.user.action.send_email.addressee' })}</label>
-          <Select defaultValue={addressee} disabled={true} className="w-100">
+          <Select value={addressee} disabled={true} className="w-100">
             <Option value={0}>
               {intl.formatMessage({ id: 'module.user.action.send_email.addressee.option.all' })}
             </Option>
