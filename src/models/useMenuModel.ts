@@ -109,10 +109,8 @@ export const menus: Menus = {
     return index
   },
   testIndex: (index: string, path: string): boolean => {
-    if (menus.data[index] !== undefined) {
-      return false
-    }
-    return menus.data[index].path === path
+    const item = menus.data[index]
+    return item !== undefined && item.path === path
   },
 }
 
