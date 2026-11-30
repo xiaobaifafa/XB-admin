@@ -33,8 +33,11 @@ const InvitePage: React.FC = () => {
         const activeSorter = Array.isArray(sorter) ? sorter[0] : sorter
         const field = activeSorter?.field
         const order = activeSorter?.order
-        const nextSortBy = field && ['invite_codes_count', 'invite_count', 'paid_count'].includes(field) ? field : sortBy
-        const nextSortOrder = order === 'ascend' ? 'asc' : order === 'descend' ? 'desc' : sortOrder
+        const sortableFields = ['invite_codes_count', 'invite_count', 'paid_count']
+        const nextSortBy = field
+          ? order && sortableFields.includes(field) ? field : 'invite_count'
+          : sortBy
+        const nextSortOrder = field ? (order === 'ascend' ? 'asc' : 'desc') : sortOrder
         setSortBy(nextSortBy)
         setSortOrder(nextSortOrder)
         refresh(pagination.current || 1, nextSortBy, nextSortOrder)
@@ -43,7 +46,7 @@ const InvitePage: React.FC = () => {
         { title: '邀请人邮箱', dataIndex: 'email' },
         { title: '生成邀请码数', dataIndex: 'invite_codes_count', sorter: true },
         { title: '已使用邀请码数', dataIndex: 'used_codes_count' },
-        { title: '邀请用户数', dataIndex: 'invite_count', sorter: true },
+        { title: '邀请用户数', dataIndex: 'invite_count', sorter: true, defaultSortOrder: 'descend' },
         { title: '付费用户数', dataIndex: 'paid_count', sorter: true },
         { title: '未付费用户数', dataIndex: 'unpaid_count' },
         { title: '付费转化率', dataIndex: 'paid_rate', render: (v: any) => `${v}%` },
