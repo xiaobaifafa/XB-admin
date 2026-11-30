@@ -138,7 +138,9 @@ const ConfigSystemPage: FC = () => {
         commissionFirstTimeEnable: Number(configsResult.data.invite.commission_first_time_enable) === 1,
         commissionWithdrawLimit: configsResult.data.invite.commission_withdraw_limit,
         commissionAutoCheckEnable: Number(configsResult.data.invite.commission_auto_check_enable) === 1,
-        commissionWithdrawMethod: configsResult.data.invite.commission_withdraw_method,
+        commissionWithdrawMethod: Array.isArray(configsResult.data.invite.commission_withdraw_method)
+          ? configsResult.data.invite.commission_withdraw_method.join(',')
+          : (configsResult.data.invite.commission_withdraw_method ?? ''),
         withdrawCloseEnable: Number(configsResult.data.invite.withdraw_close_enable) === 1,
         onChange: saveHandler,
       })
