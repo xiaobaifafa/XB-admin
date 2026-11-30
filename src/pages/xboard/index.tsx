@@ -15,6 +15,7 @@ import {
   xbMailTemplates, xbMailTemplate, xbMailTemplateSave, xbMailTemplateReset, xbMailTemplateTest,
   xbThemes, xbThemeConfig, xbThemeSaveConfig, xbThemeDelete, xbThemeUpload, xbInviteStats,
   xbNodesRaw, xbNodeBatchDelete, xbNodeBatchUpdate, xbNodeBatchResetTraffic, xbNodeGenerateEchKey,
+  xbStatSummary, xbTrafficRank, xbServerYesterdayRank, xbStatRecords, xbUserTrafficStats,
 } from '@/services/xboard'
 
 const { TextArea } = Input
@@ -259,6 +260,64 @@ const ThemeTab: React.FC = () => {
 
 
 
+
+const StatisticsTab: React.FC = () => {
+  const [summary,setSummary]=useState<any>()
+  const [rank,setRank]=useState<any[]>([])
+  const [yesterday,setYesterday]=useState<any[]>([])
+  const [records,setRecords]=useState<any[]>([])
+  const [userRows,setUserRows]=useState<any[]>([])
+  const [rankType,setRankType]=useState<'node'|'user'>('node')
+  const [userId,setUserId]=useState('')
+  const [loading,setLoading]=useState(false)
+  const refresh=async()=>{
+    setLoading(true)
+    try{
+      const [s,r,y,rec]=await Promise.all([
+        xbStatSummary(),
+        xbTrafficRank({type:rankType,start_time:Math.floor(Date.now()/1000)-7*86400,end_time:Math.floor(Date.now()/1000)}),
+        xbServerYesterdayRank(),
+        xbStatRecords(),
+      ])
+      setSummary(s?.data||{})
+      setRank(parseRows(r))
+      setYesterday(parseRows(y))
+      setRecords(parseRows(rec))
+    }catch(e:any){message.error(e?.message||'统计加载失败')}
+    finally{setLoading(false)}
+  }
+  useEffect(()=>{refresh()},[rankType])
+  const loadUser=async()=>{
+    if(!/^\d+$/.test(userId)){message.error('请输入有效用户 ID');return}
+    try{const r:any=await xbUserTrafficStats({user_id:Number(userId),pageSize:50});setUserRows(parseRows(r))}catch(e:any){message.error(e?.message||'用户流量记录加载失败')}
+  }
+  const cards=['todayIncome','currentMonthIncome','lastMonthIncome','totalUsers','activeUsers','currentMonthNewUsers','onlineUsers','onlineDevices','onlineNodes','ticketPendingTotal','commissionPendingTotal']
+  return <Card title="XBoard 统计中心" extra={<Button icon={<ReloadOutlined />} onClick={refresh} loading={loading}>刷新统计</Button>}>
+    <Row gutter={[12,12]} style={{marginBottom:16}}>
+      {cards.map(key=><Col xs={12} md={6} lg={4} key={key}><Card size="small"><Statistic title={key} value={Number(summary?.[key]||0)} /></Card></Col>)}
+    </Row>
+    <Descriptions bordered size="small" column={3} style={{marginBottom:16}}>
+      <Descriptions.Item label="今日流量">{showJson(summary?.todayTraffic)}</Descriptions.Item>
+      <Descriptions.Item label="本月流量">{showJson(summary?.monthTraffic)}</Descriptions.Item>
+      <Descriptions.Item label="累计流量">{showJson(summary?.totalTraffic)}</Descriptions.Item>
+    </Descriptions>
+    <Tabs>
+      <Tabs.TabPane tab="近 7 天流量排行" key="rank">
+        <Space style={{marginBottom:12}}><Select value={rankType} onChange={setRankType} options={[{value:'node',label:'节点排行'},{value:'user',label:'用户排行'}]} /></Space>
+        <Table rowKey={(r:any)=>r.id} dataSource={rank} columns={['id','name','value','previousValue','change','timestamp'].map(k=>({title:k,dataIndex:k,render:(v:any)=>String(v??'-')}))}/>
+      </Tabs.TabPane>
+      <Tabs.TabPane tab="昨日节点排行" key="yesterday">
+        <Table rowKey={(r:any)=>r.id||r.server_id} dataSource={yesterday} columns={Object.keys(yesterday[0]||{}).map(k=>({title:k,dataIndex:k,render:(v:any)=>typeof v==='object'?showJson(v):String(v??'-')}))}/>
+      </Tabs.TabPane>
+      <Tabs.TabPane tab="统计记录" key="records"><pre>{showJson(records)}</pre></Tabs.TabPane>
+      <Tabs.TabPane tab="用户流量明细" key="user">
+        <Space style={{marginBottom:12}}><Input value={userId} onChange={e=>setUserId(e.target.value)} placeholder="用户 ID"/><Button onClick={loadUser}>查询</Button></Space>
+        <Table rowKey={(r:any)=>r.id||r.record_at} dataSource={userRows} columns={Object.keys(userRows[0]||{}).map(k=>({title:k,dataIndex:k,render:(v:any)=>String(v??'-')}))}/>
+      </Tabs.TabPane>
+    </Tabs>
+  </Card>
+}
+
 const NodeOperationsTab: React.FC = () => {
   const [rows, setRows] = useState<any[]>([])
   const [selected, setSelected] = useState<number[]>([])
@@ -335,6 +394,7 @@ const XBoardAdminPage: React.FC = () => (
   <div className="p-0 p-lg-4">
     <Alert type="info" showIcon message="XBoard 原生功能扩展" description="以下页面直接调用当前 Newxb 后端 AdminRoute 中的 XBoard 专属接口。复杂配置采用 JSON 编辑方式，保留后端字段，不会擅自简化配置结构。" style={{marginBottom:16}} />
     <Tabs defaultActiveKey="machines" destroyInactiveTabPane>
+      <Tabs.TabPane tab="统计中心" key="statistics"><StatisticsTab /></Tabs.TabPane>
       <Tabs.TabPane tab="节点批量维护" key="node-ops"><NodeOperationsTab /></Tabs.TabPane>
       <Tabs.TabPane tab="邀请统计" key="invites"><InviteStatsTab /></Tabs.TabPane>
       <Tabs.TabPane tab="机器管理" key="machines"><MachineTab /></Tabs.TabPane>
