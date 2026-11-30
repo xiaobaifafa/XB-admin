@@ -18,3 +18,5 @@ jobs:
         run: npm install --legacy-peer-deps --no-audit --no-fund
       - name: Build and generate XBoard manifest
         run: npm run build
+      - name: TypeScript type check
+        run: npx --yes --package typescript@4.9.5 tsc --noEmit
