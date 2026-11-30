@@ -83,6 +83,11 @@ export const menus: Menus = {
       path: '/xboard',
       icon: 'settings',
     },
+    '13': {
+      name: 'module.invite_records',
+      path: '/invite',
+      icon: 'user-round-plus',
+    },
   },
   getPath: (index: string): string => {
     return menus.data[index] ? menus.data[index].path : ''
