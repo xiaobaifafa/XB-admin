@@ -3,7 +3,7 @@ import { adminApiPrefix, apiContentType } from '@/default'
 
 const admin = (path: string, options: Record<string, any> = {}) =>
   request(`${adminApiPrefix}/${path.replace(/^\/+/, '')}`, options)
-const json = (data: any) => ({ 'Content-Type': apiContentType, data })
+const json = (data: any) => ({ headers: { 'Content-Type': apiContentType }, data })
 
 export const xbMachineList = () => admin('server/machine/fetch', { method: 'GET' })
 export const xbMachineSave = (data: any) => admin('server/machine/save', { method: 'POST', ...json(data) })
