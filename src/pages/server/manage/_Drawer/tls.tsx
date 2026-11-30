@@ -50,7 +50,7 @@ const DrawerTLS: FC<drawerTLSProps> = (props) => {
           </label>
           <div>
             <Switch
-              defaultChecked={defaultSettings?.allowInsecure !== 0}
+              defaultChecked={Boolean(defaultSettings?.allowInsecure)}
               onChange={(checked) => {
                 setAllowInsecure(checked ? 1 : 0)
               }}
