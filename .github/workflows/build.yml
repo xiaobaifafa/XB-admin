@@ -11,12 +11,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Checkout Newxb API routes for contract verification
-        uses: actions/checkout@v4
-        with:
-          repository: xiaobaifafa/Newxb
-          ref: feature/admin-invite-statistics
-          path: Newxb
       - uses: actions/setup-node@v4
         with:
           node-version: 18
