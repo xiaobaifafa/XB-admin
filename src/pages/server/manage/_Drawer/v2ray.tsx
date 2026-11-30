@@ -51,6 +51,9 @@ const DrawerV2ray: FC<drawerV2rayProps> = (props) => {
     }
     setTLS(Number(node?.tls ?? 0))
     setNetwork(node?.network ?? 'tcp')
+    // Hydrate nested settings so opening and closing an editor cannot erase them.
+    setTLSSettings(node?.tlsSettings)
+    setNetworkSettings(node?.networkSettings)
     setParentID(node?.parent_id ?? 0)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
