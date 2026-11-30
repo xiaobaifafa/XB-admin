@@ -395,7 +395,7 @@ declare namespace API {
       rate: number
       host: string
       port: number | string
-      server_port?: number
+      server_port?: number | string
       cipher?: string
       updated_at: number
       tags: string[]
