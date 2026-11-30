@@ -18,24 +18,66 @@ const legacyPlanPeriods: Record<string, string> = {
 }
 
 const toXBNode = (body: Record<string, any>, type: string) => {
-  const protocol: Record<string, any> = {}
-  if (type === 'shadowsocks') protocol.cipher = body.cipher
-  if (type === 'trojan') Object.assign(protocol, { network: 'tcp', server_name: body.server_name, allow_insecure: Boolean(body.allow_insecure) })
-  if (type === 'v2ray') Object.assign(protocol, {
-    tls: Number(body.tls ?? 0), network: body.network || 'tcp',
-    network_settings: body.networkSettings || {},
-    tls_settings: body.tlsSettings ? {
-      server_name: body.tlsSettings.server_name ?? body.tlsSettings.serverName,
-      allow_insecure: body.tlsSettings.allow_insecure ?? body.tlsSettings.allowInsecure,
-    } : {},
-  })
-  return {
-    id: body.id, type: type === 'v2ray' ? 'vmess' : type, name: body.name,
-    rate: Number(body.rate ?? 1), host: body.host, port: Number(body.port),
-    server_port: Number(body.server_port), tags: body.tags || [],
-    group_ids: body.group_id || body.group_ids || [], parent_id: body.parent_id || null,
-    show: body.show ?? 1, protocol_settings: protocol,
+  // Keep XBoard-only protocol options when this legacy editor updates a node.
+  const protocol: Record<string, any> = { ...(body.protocol_settings || {}) }
+  if (type === 'shadowsocks') {
+    protocol.cipher = body.cipher ?? protocol.cipher
   }
+  if (type === 'trojan') {
+    protocol.network = body.network || protocol.network || 'tcp'
+    protocol.server_name = body.server_name ?? protocol.server_name ?? protocol.tls_settings?.server_name
+    protocol.allow_insecure = body.allow_insecure === undefined
+      ? (protocol.allow_insecure ?? protocol.tls_settings?.allow_insecure ?? false)
+      : Boolean(body.allow_insecure)
+  }
+  if (type === 'v2ray') {
+    const existingTlsSettings = protocol.tls_settings || {}
+    const tlsSettings = body.tlsSettings
+    protocol.tls = Number(body.tls ?? protocol.tls ?? 0)
+    protocol.network = body.network || protocol.network || 'tcp'
+    protocol.network_settings = body.networkSettings ?? protocol.network_settings ?? {}
+    if (tlsSettings) {
+      protocol.tls_settings = {
+        ...existingTlsSettings,
+        server_name: tlsSettings.server_name ?? tlsSettings.serverName ?? existingTlsSettings.server_name,
+        allow_insecure: tlsSettings.allow_insecure ?? tlsSettings.allowInsecure ?? existingTlsSettings.allow_insecure,
+      }
+    }
+  }
+
+  const node: Record<string, any> = {
+    id: body.id,
+    type: type === 'v2ray' ? 'vmess' : type,
+    name: body.name,
+    rate: Number(body.rate ?? 1),
+    host: body.host,
+    port: Number(body.port),
+    server_port: Number(body.server_port),
+    tags: body.tags || [],
+    group_ids: body.group_id || body.group_ids || [],
+    parent_id: body.parent_id || null,
+    show: body.show ?? 1,
+    protocol_settings: protocol,
+  }
+
+  // These fields exist in XBoard but are not exposed by the V2Board-era editor.
+  ;[
+    'route_ids',
+    'machine_id',
+    'enabled',
+    'excludes',
+    'ips',
+    'rate_time_enable',
+    'rate_time_ranges',
+    'custom_outbounds',
+    'custom_routes',
+    'cert_config',
+    'transfer_enable',
+  ].forEach((field) => {
+    if (body[field] !== undefined) node[field] = body[field]
+  })
+
+  return node
 }
 
 const fromXBNode = (node: any) => {
@@ -102,7 +144,11 @@ export async function plans(options?: Record<string, any>) {
   return { ...result, data: result.data.map((plan: any) => {
     const legacyPrices: Record<string, any> = {}
     Object.entries(legacyPlanPeriods).forEach(([legacy, period]) => { legacyPrices[legacy] = plan.prices?.[period] ?? null })
-    return { ...plan, ...legacyPrices }
+    return {
+      ...plan,
+      ...legacyPrices,
+      count: Number(plan.count ?? plan.users_count ?? 0),
+    }
   }) } as API.Admin.PlansResult
 }
 
