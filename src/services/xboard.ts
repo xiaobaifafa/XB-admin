@@ -158,3 +158,24 @@ export const xbInviteStats = async () => {
     meta: { users_loaded: users.length, total_users: total, complete: users.length >= total },
   }
 }
+
+export const xbConfigTestSendMail = (data: any) => admin('config/testSendMail', { method: 'POST', headers: { 'Content-Type': apiContentType }, data })
+export const xbOrderDetail = (data: any) => admin('order/detail', { method: 'POST', headers: { 'Content-Type': apiContentType }, data })
+export const xbUserDestroy = (data: any) => admin('user/destroy', { method: 'POST', headers: { 'Content-Type': apiContentType }, data })
+export const xbStatSummary = () => admin('stat/getStats', { method: 'GET' })
+export const xbServerYesterdayRank = () => admin('stat/getServerYesterdayRank', { method: 'GET' })
+export const xbUserTrafficStats = (params: any) => admin('stat/getStatUser', { method: 'GET', params })
+export const xbStatRanking = (params: any = {}) => admin('stat/getRanking', { method: 'GET', params })
+export const xbStatRecords = (params: any = {}) => admin('stat/getStatRecord', { method: 'GET', params })
+export const xbTrafficRank = (params: any = {}) => admin('stat/getTrafficRank', { method: 'GET', params })
+export const xbNoticeUpdate = (data: any) => admin('notice/update', { method: 'POST', headers: { 'Content-Type': apiContentType }, data })
+export const xbNoticeShow = (id: number) => admin('notice/show', { method: 'POST', headers: { 'Content-Type': apiContentType }, data: { id } })
+export const xbNoticeSort = (ids: number[]) => admin('notice/sort', { method: 'POST', headers: { 'Content-Type': apiContentType }, data: { ids } })
+export const xbCouponShow = (id: number) => admin('coupon/show', { method: 'POST', headers: { 'Content-Type': apiContentType }, data: { id } })
+export const xbCouponUpdate = (data: any) => admin('coupon/update', { method: 'POST', headers: { 'Content-Type': apiContentType }, data })
+export const xbKnowledgeCategories = () => admin('knowledge/getCategory', { method: 'GET' })
+export const xbPaymentShow = (id: number) => admin('payment/show', { method: 'POST', headers: { 'Content-Type': apiContentType }, data: { id } })
+export const xbPaymentSort = (ids: number[]) => admin('payment/sort', { method: 'POST', headers: { 'Content-Type': apiContentType }, data: { ids } })
+export const xbQueueMasters = () => admin('system/getQueueMasters', { method: 'GET' })
+export const xbGiftExportCodes = (batch_id: string) => admin('gift-card/export-codes', { method: 'GET', params: { batch_id }, responseType: 'blob', parseResponse: true })
+export const xbTrafficUserHistory = (userId: number) => admin(`traffic-reset/user/${userId}/history`, { method: 'GET' })
