@@ -65,24 +65,24 @@ const ConfigSystemPage: FC = () => {
         appDescription: configsResult.data.site.app_description ?? '',
         subscribeUrl: configsResult.data.site.subscribe_url ?? '',
         tosUrl: configsResult.data.site.tos_url ?? '',
-        safeModeEnable: Boolean(configsResult.data.site.safe_mode_enable).valueOf(),
-        stopRegister: Boolean(configsResult.data.site.stop_register).valueOf(),
-        emailVerify: Boolean(configsResult.data.site.email_verify).valueOf(),
-        emailGmailLimitEnable: Boolean(configsResult.data.site.email_gmail_limit_enable).valueOf(),
+        safeModeEnable: Number(configsResult.data.site.safe_mode_enable) === 1,
+        stopRegister: Number(configsResult.data.site.stop_register) === 1,
+        emailVerify: Number(configsResult.data.site.email_verify) === 1,
+        emailGmailLimitEnable: Number(configsResult.data.site.email_gmail_limit_enable) === 1,
         tryOutPlanID: configsResult.data.site.try_out_plan_id,
         planItems: plansResult.data,
-        emailWhiteListEnable: Boolean(configsResult.data.site.email_whitelist_enable),
+        emailWhiteListEnable: Number(configsResult.data.site.email_whitelist_enable) === 1,
         emailWhiteListSuffix: configsResult.data.site.email_whitelist_suffix,
-        recaptchaEnable: Boolean(configsResult.data.site.recaptcha_enable),
+        recaptchaEnable: Number(configsResult.data.site.recaptcha_enable) === 1,
         recaptchaKey: configsResult.data.site.recaptcha_key ?? '',
         recaptchaSiteKey: configsResult.data.site.recaptcha_site_key ?? '',
         onChange: saveHandler,
       })
 
       setSubscribeProps({
-        planChangeEnable: Boolean(configsResult.data.subscribe.plan_change_enable).valueOf(),
+        planChangeEnable: Number(configsResult.data.subscribe.plan_change_enable) === 1,
         resetTrafficMethod: configsResult.data.subscribe.reset_traffic_method,
-        surplusEnable: Boolean(configsResult.data.subscribe.surplus_enable).valueOf(),
+        surplusEnable: Number(configsResult.data.subscribe.surplus_enable) === 1,
         newOrderEventID: configsResult.data.subscribe.new_order_event_id,
         renewOrderEventID: configsResult.data.subscribe.renew_order_event_id,
         changeOrderEventID: configsResult.data.subscribe.change_order_event_id,
@@ -90,15 +90,15 @@ const ConfigSystemPage: FC = () => {
       })
 
       setInviteProps({
-        inviteForce: Boolean(configsResult.data.invite.invite_force).valueOf(),
+        inviteForce: Number(configsResult.data.invite.invite_force) === 1,
         inviteCommission: configsResult.data.invite.invite_commission,
         inviteGenlLimit: configsResult.data.invite.invite_gen_limit,
         inviteNeverExpire: Boolean(Number(configsResult.data.invite.invite_never_expire).valueOf()),
-        commissionFirstTimeEnable: Boolean(configsResult.data.invite.commission_first_time_enable),
+        commissionFirstTimeEnable: Number(configsResult.data.invite.commission_first_time_enable) === 1,
         commissionWithdrawLimit: configsResult.data.invite.commission_withdraw_limit,
-        commissionAutoCheckEnable: Boolean(configsResult.data.invite.commission_auto_check_enable),
+        commissionAutoCheckEnable: Number(configsResult.data.invite.commission_auto_check_enable) === 1,
         commissionWithdrawMethod: configsResult.data.invite.commission_withdraw_method,
-        withdrawCloseEnable: Boolean(configsResult.data.invite.withdraw_close_enable),
+        withdrawCloseEnable: Number(configsResult.data.invite.withdraw_close_enable) === 1,
         onChange: saveHandler,
       })
 
@@ -118,7 +118,7 @@ const ConfigSystemPage: FC = () => {
         serverPullInterval: Number(configsResult.data.server.server_pull_interval ?? 60),
         serverPushInterval: Number(configsResult.data.server.server_push_interval ?? 60),
         deviceLimitMode: Number(configsResult.data.server.device_limit_mode ?? 0),
-        serverWsEnable: Boolean(configsResult.data.server.server_ws_enable),
+        serverWsEnable: Number(configsResult.data.server.server_ws_enable) === 1,
         serverWsUrl: configsResult.data.server.server_ws_url as string,
         onChange: saveHandler,
       })
@@ -130,12 +130,12 @@ const ConfigSystemPage: FC = () => {
         emailPassword: configsResult.data.email.email_password as string,
         emailEncryption: configsResult.data.email.email_encryption as string,
         emailFromAddress: configsResult.data.email.email_from_address as string,
-        remindMailEnable: Boolean(configsResult.data.email.remind_mail_enable),
+        remindMailEnable: Number(configsResult.data.email.remind_mail_enable) === 1,
         onChange: saveHandler,
       })
 
       setTelegramProps({
-        telegramBotEnable: Boolean(configsResult.data.telegram.telegram_bot_enable).valueOf(),
+        telegramBotEnable: Number(configsResult.data.telegram.telegram_bot_enable) === 1,
         telegramBotToken: configsResult.data.telegram.telegram_bot_token as string,
         onChange: saveHandler,
       })
