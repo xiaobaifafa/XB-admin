@@ -65,6 +65,10 @@ The sidebar includes a dedicated **邀请记录** page with inviter, invitee cou
 unpaid invitee count, and conversion rate. The report is calculated from XBoard's user
 `invite_user_id` relationships and order records.
 
+The dedicated **邀请记录** page uses the companion backend endpoint
+`GET /api/v2/{secure_path}/user/inviteStats`. Merge and deploy
+[xiaobaifafa/Newxb PR #1](https://github.com/xiaobaifafa/Newxb/pull/1) before using this page.
+
 The **XBoard 原生功能** page adds:
 - Statistics center, node traffic ranking, and per-user traffic history
 - Full node JSON editor for every XBoard protocol, ECH key generation, batch enable/disable,
