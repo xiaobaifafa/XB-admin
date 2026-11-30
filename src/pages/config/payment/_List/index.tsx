@@ -90,8 +90,7 @@ const List: FC<listProps> = (props) => {
             <>
               <Switch
                 defaultChecked={Boolean(enable).valueOf()}
-                onChange={(value: boolean, e: Event) => {
-                  e.preventDefault()
+                onChange={(value: boolean) => {
                   enableChangeHandler(value, record.id)
                 }}
                 size="small"
