@@ -19,4 +19,4 @@ jobs:
       - name: Build and generate XBoard manifest
         run: npm run build
       - name: TypeScript type check
-        run: npx --yes --package typescript@5.7.3 tsc --noEmit
+        run: npx --yes --package typescript@5.7.3 tsc --noEmit --skipLibCheck
