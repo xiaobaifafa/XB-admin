@@ -65,7 +65,8 @@ const toXBNode = (body: Record<string, any>, type: string) => {
     rate: Number(body.rate ?? 1),
     host: body.host,
     port: body.port,
-    server_port: Number(body.server_port),
+    // XBoard accepts string port/range values; coercing with Number() corrupts ranges.
+    server_port: body.server_port,
     tags: body.tags || [],
     group_ids: body.group_id || body.group_ids || [],
     parent_id: body.parent_id || null,
