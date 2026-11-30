@@ -59,17 +59,34 @@ The production public path is fixed to `/assets/admin/` so lazy-loaded chunks an
 assets resolve correctly. Keep the generated `dist/assets/` directory; it may contain
 required static assets.
 
-### Compatibility scope and limitations
+### XBoard native administration modules
 
-The adapter translates the shared administration workflows and legacy request/response
-formats for plans, nodes, user filters, order statistics, tickets, and knowledge-base
-details. The node editor in this React project exposes Shadowsocks, VMess, and Trojan only;
-XBoard protocols not represented by those editors (including VLESS, Hysteria, TUIC, AnyTLS,
-Mieru, SOCKS, and Naive) are not editable from this UI. The legacy VMess AlterID, custom-rule,
-and DNS editor controls are omitted because the current XBoard node model does not persist those
-legacy fields. Existing XBoard protocol settings and supported node-level options are preserved
-when a node is edited through this UI. XBoard-only modules such as machines, plugins, gift cards,
-audit logs, and traffic-reset management are not added by this layer.
+The sidebar includes a dedicated **邀请记录** page with inviter, invitee count, paid invitee count,
+unpaid invitee count, and conversion rate. The report is calculated from XBoard's user
+`invite_user_id` relationships and order records.
+
+The **XBoard 原生功能** page adds:
+- Statistics center, node traffic ranking, and per-user traffic history
+- Full node JSON editor for every XBoard protocol, ECH key generation, batch enable/disable,
+  visibility changes, machine assignment, traffic reset, and batch deletion
+- Machine management, machine token/install commands, associated nodes, and load history
+- Server route-rule management
+- Gift-card templates, code generation, code management, export, usage records, and statistics
+- Plugin install/upgrade/enable/disable/configuration/upload/delete workflows
+- Traffic reset logs, statistics, manual reset, and per-user reset history
+- System status, queue statistics/workload/supervisors, failed jobs, and audit logs
+- Mail template editing, test sending, and restoring defaults
+- Theme listing, upload, configuration, and deletion
+
+The legacy node drawers provide guided editing for Shadowsocks, VMess, and Trojan. The full
+XBoard JSON editor is available from every node's action menu for VLESS, Hysteria, TUIC, AnyTLS,
+Mieru, SOCKS, Naive, HTTP, and advanced protocol fields such as Reality, ECH, uTLS, multiplex,
+custom routes, route groups, machine assignment, and time-based rate settings. Use the JSON editor
+carefully and retain required fields.
+
+Some advanced configuration editors intentionally use the backend's raw JSON structures rather
+than recreating every specialized form control. Live browser/API testing against a deployed XBoard
+instance is still required before claiming full runtime parity.
 
 XBoard's current V1 routes do not expose a matching logout endpoint. The logout action
 therefore clears the Bearer token from this browser session; it does not revoke the token
