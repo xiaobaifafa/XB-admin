@@ -92,6 +92,7 @@ Some advanced configuration editors intentionally use the backend's raw JSON str
 than recreating every specialized form control. Live browser/API testing against a deployed XBoard
 instance is still required before claiming full runtime parity.
 
-XBoard's current V1 routes do not expose a matching logout endpoint. The logout action
-therefore clears the Bearer token from this browser session; it does not revoke the token
-server-side.
+The companion Newxb backend PR adds `POST /api/v1/passport/auth/logout`, which revokes the
+current Sanctum token server-side. Deploy that backend change to enable server-side revocation.
+The frontend also clears its browser-session credential in a `finally` block, so local logout
+still occurs if the backend endpoint is unavailable.
