@@ -21,10 +21,12 @@ import {
 const { TextArea } = Input
 const parseRows = (result: any): any[] => {
   if (Array.isArray(result)) return result
+  if (Array.isArray(result?.masters)) return result.masters
   const data = result?.data
   if (Array.isArray(data)) return data
   if (Array.isArray(data?.data)) return data.data
   if (Array.isArray(data?.items)) return data.items
+  if (Array.isArray(data?.masters)) return data.masters
   return []
 }
 const showJson = (value: any) => JSON.stringify(value ?? {}, null, 2)
