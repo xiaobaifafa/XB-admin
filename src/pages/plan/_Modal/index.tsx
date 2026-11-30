@@ -29,6 +29,16 @@ const ModalPlan: FC<modalPlanProps> = (props) => {
   const deviceLimitRef = useRef<Input>(null)
   const capacityLimitRef = useRef<Input>(null)
   const resetTrafficMethodRef = useRef<Input>(null)
+
+  useEffect(() => {
+    if (!visible) return
+    setForceUpdate(false)
+    setTagsText((defaultPlan as any)?.tags?.join(', ') || '')
+    if (speedLimitRef.current?.input) speedLimitRef.current.input.value = String((defaultPlan as any)?.speed_limit ?? 0)
+    if (deviceLimitRef.current?.input) deviceLimitRef.current.input.value = String((defaultPlan as any)?.device_limit ?? 0)
+    if (capacityLimitRef.current?.input) capacityLimitRef.current.input.value = String((defaultPlan as any)?.capacity_limit ?? 0)
+    if (resetTrafficMethodRef.current?.input) resetTrafficMethodRef.current.input.value = String((defaultPlan as any)?.reset_traffic_method ?? 0)
+  }, [visible, defaultPlan?.id])
   const nameRef = useRef<Input>(null)
   const monthPriceRef = useRef<Input>(null)
   const quarterPriceRef = useRef<Input>(null)
