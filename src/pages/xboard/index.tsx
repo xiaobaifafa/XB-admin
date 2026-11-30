@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import {
-  Alert, Button, Card, Col, Descriptions, Input, Modal, Popconfirm, Row,
-  Space, Statistic, Table, Tabs, Tag, Upload, message,
+  Alert, Button, Card, Col, Descriptions, Divider, Input, Modal, Popconfirm, Row,
+  Select, Space, Statistic, Table, Tabs, Tag, Upload, message,
 } from 'antd'
 import { PlusOutlined, ReloadOutlined, EditOutlined, DeleteOutlined, UploadOutlined } from '@ant-design/icons'
 import {
@@ -14,7 +14,7 @@ import {
   xbSystemStatus, xbQueueStats, xbQueueWorkload, xbQueueMasters, xbFailedJobs, xbAuditLogs,
   xbMailTemplates, xbMailTemplate, xbMailTemplateSave, xbMailTemplateReset, xbMailTemplateTest,
   xbThemes, xbThemeConfig, xbThemeSaveConfig, xbThemeDelete, xbThemeUpload,
-  xbNodesRaw, xbNodeBatchDelete, xbNodeBatchUpdate, xbNodeBatchResetTraffic, xbNodeResetTraffic, xbNodeGenerateEchKey,
+  xbNodesRaw, xbNodeBatchDelete, xbNodeBatchUpdate, xbNodeBatchResetTraffic, xbNodeResetTraffic, xbNodeGenerateEchKey, xbTrafficUserHistory,
   xbStatSummary, xbTrafficRank, xbServerYesterdayRank, xbStatRecords, xbUserTrafficStats,
 } from '@/services/xboard'
 
@@ -96,7 +96,7 @@ const JsonTable: React.FC<JsonTableProps> = ({ title, load, save, remove, column
       </Popconfirm>}
     </Space>,
   } as any)
-  return <Card title={title} extra={<Space><Button icon={<ReloadOutlined />} onClick={refresh}>刷新</Button><Button type="primary" icon={<PlusOutlined />} onClick={() => open()}>新增</Button></Space>}>
+  return <Card title={title} extra={<Space><Button icon={<ReloadOutlined />} onClick={() => refresh()}>刷新</Button><Button type="primary" icon={<PlusOutlined />} onClick={() => open()}>新增</Button></Space>}>
     <Table rowKey={(row) => row.id ?? row.code ?? row.name ?? JSON.stringify(row)} size="small" loading={loading} dataSource={rows} columns={tableColumns as any} scroll={{ x: true }} pagination={{ current: page, pageSize: 15, total: serverPaginated ? total : rows.length, showSizeChanger: false, onChange: (nextPage) => serverPaginated ? refresh(nextPage) : setPage(nextPage) }} />
     <Modal title={editing ? '编辑' : '新增'} open={visible} onCancel={() => setVisible(false)} onOk={submit} width={760} okText="保存">
       <Alert type="info" showIcon message="按 XBoard 接口字段编辑 JSON。未知字段请保留，避免覆盖后端配置。" style={{ marginBottom: 12 }} />
