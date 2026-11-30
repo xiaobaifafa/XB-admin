@@ -117,7 +117,7 @@ declare namespace API {
           commission_first_time_enable: number
           commission_auto_check_enable: number
           commission_withdraw_limit: number
-          commission_withdraw_method: string
+          commission_withdraw_method: string | string[]
           withdraw_close_enable: number
         commission_distribution_enable?: number
         commission_distribution_l1?: number
