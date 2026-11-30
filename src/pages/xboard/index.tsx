@@ -258,12 +258,12 @@ const ThemeTab: React.FC = () => {
   const [active,setActive]=useState('')
   const [editor,setEditor]=useState<any>()
   const [text,setText]=useState('{}')
-  const refresh=async()=>{const r:any=await xbThemes();setThemes(r?.data?.themes||[]);setActive(r?.data?.active||'')}
+  const refresh=async()=>{const r:any=await xbThemes();const items=r?.data?.themes||{};setThemes(Array.isArray(items)?items:Object.entries(items).map(([name,config]:any)=>({...config,name})));setActive(r?.data?.active||'')}
   useEffect(()=>{refresh()},[])
   return <Card title="主题管理" extra={<Space><Upload accept=".zip" showUploadList={false} beforeUpload={async file=>{try{await xbThemeUpload(file);message.success('主题上传成功');refresh()}catch(e:any){message.error(e?.message||'上传失败')}return false}}><Button icon={<UploadOutlined />}>上传主题 ZIP</Button></Upload><Button onClick={refresh}>刷新</Button></Space>}>
     <Alert type="info" message={`当前启用主题：${active||'-'}。主题切换以 XBoard 后端当前暴露的接口为准。`} style={{marginBottom:12}}/>
     <Table rowKey={(r:any)=>r.name||r.code} dataSource={themes} columns={[
-      {title:'主题',dataIndex:'name'},{title:'当前状态',render:(_:any,r:any)=>(r.name||r.code)===active?<Tag color="green">当前使用</Tag>:'-'},{title:'操作',render:(_:any,r:any)=><Space><Button size="small" onClick={async()=>{const name=r.name||r.code;const x:any=await xbThemeConfig(name);setEditor(name);setText(showJson(x?.data||{}))}}>配置</Button><Popconfirm title="确认删除主题？" onConfirm={async()=>{await xbThemeDelete(r.name||r.code);refresh()}}><Button size="small" danger>删除</Button></Popconfirm></Space>}
+      {title:'主题',dataIndex:'name'},{title:'当前状态',render:(_:any,r:any)=>(r.name||r.code)===active?<Tag color="green">当前使用</Tag>:'-'},{title:'操作',render:(_:any,r:any)=><Space><Button size="small" onClick={async()=>{const name=r.name||r.code;const x:any=await xbThemeConfig(name);setEditor(name);setText(showJson(x?.data||{}))}}>配置</Button>{r.can_delete && <Popconfirm title="确认删除主题？" onConfirm={async()=>{await xbThemeDelete(r.name||r.code);refresh()}}><Button size="small" danger>删除</Button></Popconfirm>}</Space>}
     ]}/>
     <Modal title={`主题配置：${editor||''}`} open={!!editor} onCancel={()=>setEditor(undefined)} onOk={async()=>{try{await xbThemeSaveConfig(editor,JSON.parse(text));message.success('保存成功');setEditor(undefined)}catch(e:any){message.error(e?.message||'保存失败')}}} width={760}><TextArea rows={18} value={text} onChange={e=>setText(e.target.value)}/></Modal>
   </Card>
