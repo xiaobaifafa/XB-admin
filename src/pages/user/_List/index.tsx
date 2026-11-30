@@ -209,12 +209,16 @@ const List: FC<listProps> = (props) => {
               confirm({
                 title: '永久删除用户？',
                 icon: <ExclamationCircleOutlined />,
-                content: `将同时删除用户 ${record.email} 的订单、优惠码、流量统计和工单记录，此操作不可恢复。`,
+                content: `仅允许删除没有余额、已支付订单、邀请关系、礼品卡使用记录或流量重置记录的账号。确认永久删除 ${record.email}？此操作不可恢复。`,
                 okType: 'danger',
                 onOk: async () => {
-                  await xbUserDestroy({ id: record.id })
-                  message.success('用户已删除')
-                  onEditSuccess()
+                  try {
+                    await xbUserDestroy({ id: record.id })
+                    message.success('用户已删除')
+                    onEditSuccess()
+                  } catch (error: any) {
+                    message.error(error?.message || '用户删除失败')
+                  }
                 },
               })
             }}
