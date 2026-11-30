@@ -79,6 +79,8 @@ export async function serverLastRank(options?: Record<string, any>) {
     ...result,
     data: result.data.map((item: any) => ({
       ...item,
+      server_id: Number(item.server_id ?? item.id ?? 0),
+      server_type: item.server_type ?? item.type ?? '',
       server_name: item.server_name ?? item.name ?? item.server?.name ?? String(item.id ?? ''),
       total: item.total ?? item.value ?? (Number(item.u || 0) + Number(item.d || 0)),
     })),

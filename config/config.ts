@@ -13,6 +13,7 @@ export default defineConfig({
   nodeModulesTransform: {
     type: 'none',
   },
+  extraBabelIncludes: [path.resolve(__dirname, '../node_modules/react-markdown-editor-lite')],
   fastRefresh: {},
   history: {
     type: 'hash',

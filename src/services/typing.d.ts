@@ -56,7 +56,7 @@ declare namespace API {
         last_month_income: number
         month_income: number
         month_register_total: number
-        ticket_pendding_total: number
+        ticket_pending_total: number
       }
     }
 
@@ -74,8 +74,9 @@ declare namespace API {
       server_id: number
       server_type: string
       server_name: string
-      u: number
-      d: number
+      total: number
+      u?: number
+      d?: number
     }
 
     interface ServerLastRankResult {
