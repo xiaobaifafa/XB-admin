@@ -49,6 +49,8 @@ assert(adminService.includes('筛选发送必须提供非空筛选条件'), 'Bul
 assert(adminService.includes('筛选导出必须提供非空筛选条件'), 'Bulk export must reject empty filters')
 assert(userPage.includes('确认导出全部用户数据？'), 'Full user export must require explicit confirmation')
 assert(sendMailModal.includes('当前收件范围：全部用户'), 'Bulk email modal must clearly disclose all-user scope')
+assert(sendMailModal.includes('再次确认：向全部用户发送邮件？'), 'All-user email delivery must require a second explicit confirmation')
+assert(sendMailModal.includes('if (submitting) return'), 'Bulk email submission must prevent duplicate clicks')
 assert(sendMailModal.includes('await userSendMail({ filter, subject, content })'), 'Bulk email modal must await delivery request')
 assert(adminService.includes("balance: Number(item.balance || 0) * 100"), 'User list adapter must convert backend major units to cents')
 assert(adminService.includes('payload.balance = Number(payload.balance) / 100'), 'User update adapter must convert cents back to major units')
