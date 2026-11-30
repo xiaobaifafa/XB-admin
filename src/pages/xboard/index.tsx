@@ -9,7 +9,7 @@ import {
   xbMachineInstall, xbMachineNodes, xbMachineHistory, xbRoutes, xbRouteSave, xbRouteDrop,
   xbGiftTypes, xbGiftTemplates, xbGiftTemplateCreate, xbGiftTemplateUpdate, xbGiftTemplateDelete,
   xbGiftGenerate, xbGiftCodes, xbGiftToggleCode, xbGiftUpdateCode, xbGiftDeleteCode,
-  xbGiftUsages, xbGiftStats, xbPlugins, xbPluginTypes, xbPluginAction, xbPluginConfig,
+  xbGiftUsages, xbGiftStats, xbGiftExportCodes, xbPlugins, xbPluginTypes, xbPluginAction, xbPluginConfig,
   xbPluginSaveConfig, xbPluginUpload, xbTrafficLogs, xbTrafficStats, xbTrafficResetUser,
   xbSystemStatus, xbQueueStats, xbQueueWorkload, xbFailedJobs, xbAuditLogs,
   xbMailTemplates, xbMailTemplate, xbMailTemplateSave, xbMailTemplateReset, xbMailTemplateTest,
@@ -155,7 +155,11 @@ const GiftTab: React.FC = () => {
       <Tabs.TabPane tab="兑换码" key="codes">
         <Space style={{ marginBottom: 12 }}><Input placeholder="按批次号筛选" value={filter} onChange={e => setFilter(e.target.value)} /><Button onClick={refreshCodes}>查询</Button><Button type="primary" onClick={() => setGenerateVisible(true)}>批量生成</Button></Space>
         <Table rowKey="id" loading={codeLoading} dataSource={codes} scroll={{ x: true }} columns={[
-          { title:'ID',dataIndex:'id' },{ title:'兑换码',dataIndex:'code' },{ title:'模板',dataIndex:'template_name' },{ title:'批次',dataIndex:'batch_id' },{ title:'状态',dataIndex:'status_name' },{ title:'使用者',dataIndex:'user_email' },{ title:'使用次数',render:(_:any,r:any)=>`${r.usage_count}/${r.max_usage}` },{ title:'操作',render:(_:any,r:any)=><Space><Button size="small" onClick={async()=>{await xbGiftToggleCode(r.id,Number(r.status)===3?'enable':'disable');refreshCodes()}}>{Number(r.status)===3?'启用':'禁用'}</Button><Popconfirm title="确认删除兑换码？" onConfirm={async()=>{await xbGiftDeleteCode(r.id);refreshCodes()}}><Button size="small" danger>删除</Button></Popconfirm></Space> }
+          { title:'ID',dataIndex:'id' },{ title:'兑换码',dataIndex:'code' },{ title:'模板',dataIndex:'template_name' },{ title:'批次',dataIndex:'batch_id' },{ title:'状态',dataIndex:'status_name' },{ title:'使用者',dataIndex:'user_email' },{ title:'使用次数',render:(_:any,r:any)=>`${r.usage_count}/${r.max_usage}` },{ title:'操作',render:(_:any,r:any)=><Space wrap>
+            <Button size="small" onClick={async()=>{try{const blob:any=await xbGiftExportCodes(r.batch_id);const file=blob instanceof Blob?blob:new Blob([blob],{type:'text/plain'});const url=window.URL.createObjectURL(file);const link=document.createElement('a');link.href=url;link.download=`gift_cards_${r.batch_id}.txt`;link.click();window.URL.revokeObjectURL(url)}catch(e:any){message.error(e?.message||'导出失败')}}}>导出批次</Button>
+            <Button size="small" onClick={async()=>{await xbGiftToggleCode(r.id,Number(r.status)===3?'enable':'disable');refreshCodes()}}>{Number(r.status)===3?'启用':'禁用'}</Button>
+            <Popconfirm title="确认删除兑换码？" onConfirm={async()=>{await xbGiftDeleteCode(r.id);refreshCodes()}}><Button size="small" danger>删除</Button></Popconfirm>
+          </Space> }
         ]} />
       </Tabs.TabPane>
       <Tabs.TabPane tab="使用记录" key="usages"><Table rowKey="id" dataSource={usages} scroll={{ x: true }} columns={['id','code','template_name','user_email','invite_user_email','rewards_given','invite_rewards','created_at'].map(k=>({title:k,dataIndex:k,render:(v:any)=>typeof v==='object'?showJson(v):String(v??'-')}))} /></Tabs.TabPane>
