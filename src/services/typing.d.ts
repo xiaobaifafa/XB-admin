@@ -176,6 +176,11 @@ declare namespace API {
       sell?: number
       active_users_count?: number
       users_count?: number
+      speed_limit?: number
+      device_limit?: number
+      capacity_limit?: number
+      reset_traffic_method?: number
+      tags?: string[]
       show: number
       sort: number
       transfer_enable: number
