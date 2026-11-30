@@ -20,24 +20,42 @@ const ModalSendMail: FC<modalSendMailProps> = (props) => {
   const [subject, setSubject] = useState('')
   const [content, setContent] = useState('')
   const [destroy, setDestroy] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
   const intl = useIntl()
 
   useEffect(() => {
     setAddressee(filter === undefined ? 0 : 1)
   }, [filter])
 
-  const submitHandler = async () => {
+  const sendMail = async () => {
+    if (submitting) return
+    setSubmitting(true)
     try {
       const sendMailResult = await userSendMail({ filter, subject, content })
-      if (sendMailResult === undefined) {
-        return
-      }
+      if (sendMailResult === undefined) return
       message.success(intl.formatMessage({ id: 'module.user.action.send_email.message.success' }))
       setDestroy(true)
       onSubmitSuccess()
     } catch (error: any) {
       message.error(error?.message || '邮件发送失败')
+      throw error
+    } finally {
+      setSubmitting(false)
     }
+  }
+
+  const submitHandler = () => {
+    if (filter === undefined) {
+      Modal.confirm({
+        title: '再次确认：向全部用户发送邮件？',
+        content: '此操作会向当前系统内全部用户发送邮件。请确认主题、正文和收件范围；邮件进入队列后无法批量撤回。',
+        okText: '确认发送给全部用户',
+        cancelText: '取消',
+        onOk: sendMail,
+      })
+      return
+    }
+    void sendMail()
   }
   return (
     <>
@@ -45,6 +63,7 @@ const ModalSendMail: FC<modalSendMailProps> = (props) => {
         title={intl.formatMessage({ id: 'module.user.action.send_email.modal.title' })}
         visible={visible}
         onOk={submitHandler}
+        confirmLoading={submitting}
         onCancel={onCancel}
         destroyOnClose={destroy}
       >
