@@ -63,8 +63,11 @@ The adapter translates the shared administration workflows and legacy request/re
 formats for plans, nodes, user filters, order statistics, tickets, and knowledge-base
 details. The node editor in this React project exposes Shadowsocks, VMess, and Trojan only;
 XBoard protocols not represented by those editors (including VLESS, Hysteria, TUIC, AnyTLS,
-Mieru, SOCKS, and Naive) are not editable from this UI. XBoard-only modules such as machines,
-plugins, gift cards, audit logs, and traffic-reset management are not added by this layer.
+Mieru, SOCKS, and Naive) are not editable from this UI. The legacy VMess AlterID, custom-rule,
+and DNS editor controls are omitted because the current XBoard node model does not persist those
+legacy fields. Existing XBoard protocol settings and supported node-level options are preserved
+when a node is edited through this UI. XBoard-only modules such as machines, plugins, gift cards,
+audit logs, and traffic-reset management are not added by this layer.
 
 XBoard's current V1 routes do not expose a matching logout endpoint. The logout action
 therefore clears the Bearer token from this browser session; it does not revoke the token
