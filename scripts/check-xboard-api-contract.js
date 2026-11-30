@@ -60,3 +60,6 @@ console.log(`Verified ${Object.keys(contracts).length} XBoard admin API service 
 
 assert(service.includes("'!=': 'neq'"), 'Not-equal filters must map to a true neq operator')
 assert(service.includes("'<>': 'neq'"), 'Not-equal aliases must map to neq')
+const orderAssignService = service.slice(service.indexOf('export async function orderAssign'), service.indexOf('export async function coupons'))
+assert(orderAssignService.includes('const period = (body as any).period ?? (body as any).cycle'), 'Manual order assignment must send backend-supported legacy period keys')
+assert(!orderAssignService.includes('legacyPlanPeriods[(body as any).cycle]'), 'Manual order assignment must not convert period before backend validation')
