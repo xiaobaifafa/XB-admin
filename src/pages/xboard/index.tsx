@@ -223,7 +223,7 @@ const TrafficTab: React.FC = () => {
   const [total,setTotal]=useState(0)
   const [current,setCurrent]=useState(1)
   const [userHistory,setUserHistory]=useState<any>()
-  const refresh=async(page=1)=>{setLoading(true);try{const [logs,stat]=await Promise.all([xbTrafficLogs({current:page,page_size:20}),xbTrafficStats()]);setRows(parseRows(logs));setTotal(Number(logs?.total||0));setCurrent(page);setStats(stat?.data)}finally{setLoading(false)}}
+  const refresh=async(page=1)=>{setLoading(true);try{const [logs,stat]=await Promise.all([xbTrafficLogs({page,per_page:20}),xbTrafficStats()]);setRows(parseRows(logs));setTotal(Number(logs?.pagination?.total||0));setCurrent(page);setStats(stat?.data)}finally{setLoading(false)}}
   useEffect(()=>{refresh()},[])
   return <Card title="流量重置管理" extra={<Button icon={<ReloadOutlined />} onClick={() => refresh(1)}>刷新</Button>}>
     <Row gutter={12} style={{marginBottom:16}}>{Object.entries(stats||{}).map(([k,v])=><Col xs={12} md={6} key={k}><Card size="small"><Statistic title={k} value={Number(v||0)}/></Card></Col>)}</Row>
