@@ -347,7 +347,10 @@ declare namespace API {
       tls?: number
       network?: string
       network_settings?: any
-      tls_settings?: V2rayTlsSettings
+      tls_settings?: { server_name?: string; allow_insecure?: boolean; ech?: Record<string, any> }
+      networkSettings?: any
+      tlsSettings?: V2rayTlsSettings
+      protocol_settings?: Record<string, any>
       rule_settings?: V2rayRuleSettings
       dns_settings?: V2rayDnsSettingItem[]
     }
