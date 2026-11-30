@@ -772,6 +772,8 @@ declare namespace API {
       id: number
       email: string
       password: string | null
+      invite_user_id?: number | null
+      commission_balance?: number
       plan_id: number | null
       transfer_enable: number | null
       banned: number
