@@ -335,7 +335,7 @@ declare namespace API {
       group_id: number[]
       rate: number
       host: string
-      port: number
+      port: number | string
       server_port?: number
       cipher?: string
       updated_at: number
