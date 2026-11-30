@@ -40,6 +40,8 @@ assert(tlsDrawer.includes('setAllowInsecure(Number(defaultSettings?.allowInsecur
 assert(shadowsocksDrawer.includes('type="text"\n              ref={serverPortRef}'), 'Shadowsocks server_port must accept XBoard port ranges')
 assert(trojanDrawer.includes('type="text"\n              ref={serverPortRef}'), 'Trojan server_port must accept XBoard port ranges')
 assert(!xboardPage.includes('status:r.status'), 'Gift-card editor must not allow direct status rewrites')
+assert(xboardPage.includes('确认导出本批次兑换码？'), 'Gift-card code export must warn before exporting redeemable secrets')
+assert(xboardPage.includes('window.setTimeout(()=>window.URL.revokeObjectURL(url),1000)'), 'Gift-card export object URL must be revoked after download starts')
 assert(adminService.includes('body.filter.length === 0'), 'Bulk ban service must reject empty filters')
 assert(adminService.includes("scope: 'filtered'"), 'Bulk ban service must explicitly send filtered scope')
 assert(userPage.includes('await userBatchBan({ filter })'), 'Bulk ban UI must await the backend response')
