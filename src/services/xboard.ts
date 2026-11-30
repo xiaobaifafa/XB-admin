@@ -128,9 +128,12 @@ export const xbInviteStats = async () => {
     } while (batchRead < batchTotal && pageNumber <= 201)
   }
 
+  users.forEach((user) => {
+    const inviterId = Number(user.invite_user_id || 0)
+    const row = inviterMap.get(inviterId)
+    if (row && paidUsers.has(Number(user.id))) row.paid_count += 1
+  })
   inviterMap.forEach((row) => {
-    row.paid_count = users.reduce((count, user) =>
-      Number(user.invite_user_id) === row.inviter_id && paidUsers.has(Number(user.id)) ? count + 1 : count, 0)
     row.unpaid_count = row.invite_count - row.paid_count
     row.paid_rate = row.invite_count ? Number((row.paid_count / row.invite_count * 100).toFixed(1)) : 0
   })
