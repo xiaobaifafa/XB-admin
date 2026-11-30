@@ -11,7 +11,7 @@ import {
   xbGiftGenerate, xbGiftCodes, xbGiftToggleCode, xbGiftDeleteCode,
   xbGiftUsages, xbGiftStats, xbGiftExportCodes, xbPlugins, xbPluginTypes, xbPluginAction, xbPluginConfig,
   xbPluginSaveConfig, xbPluginUpload, xbTrafficLogs, xbTrafficStats, xbTrafficResetUser,
-  xbSystemStatus, xbQueueStats, xbQueueWorkload, xbFailedJobs, xbAuditLogs,
+  xbSystemStatus, xbQueueStats, xbQueueWorkload, xbQueueMasters, xbFailedJobs, xbAuditLogs,
   xbMailTemplates, xbMailTemplate, xbMailTemplateSave, xbMailTemplateReset, xbMailTemplateTest,
   xbThemes, xbThemeConfig, xbThemeSaveConfig, xbThemeDelete, xbThemeUpload,
   xbNodesRaw, xbNodeBatchDelete, xbNodeBatchUpdate, xbNodeBatchResetTraffic, xbNodeGenerateEchKey,
@@ -203,12 +203,17 @@ const TrafficTab: React.FC = () => {
   const [userId,setUserId]=useState('')
   const [reason,setReason]=useState('')
   const [loading,setLoading]=useState(false)
+  const [userHistory,setUserHistory]=useState<any>()
   const refresh=async()=>{setLoading(true);try{setRows(parseRows(await xbTrafficLogs()));setStats((await xbTrafficStats())?.data)}finally{setLoading(false)}}
   useEffect(()=>{refresh()},[])
   return <Card title="流量重置管理" extra={<Button icon={<ReloadOutlined />} onClick={refresh}>刷新</Button>}>
     <Row gutter={12} style={{marginBottom:16}}>{Object.entries(stats||{}).map(([k,v])=><Col xs={12} md={6} key={k}><Card size="small"><Statistic title={k} value={Number(v||0)}/></Card></Col>)}</Row>
     <Space wrap style={{marginBottom:12}}><Input placeholder="用户 ID" value={userId} onChange={e=>setUserId(e.target.value)} style={{width:140}}/><Input placeholder="重置原因（可选）" value={reason} onChange={e=>setReason(e.target.value)} style={{width:240}}/><Popconfirm title={`确认重置用户 ${userId} 的流量？`} onConfirm={async()=>{if(!/^\d+$/.test(userId)){message.error('请输入有效用户 ID');return}try{await xbTrafficResetUser({user_id:Number(userId),reason});message.success('流量重置成功');refresh()}catch(e:any){message.error(e?.message||'重置失败')}}}><Button danger>手动重置用户流量</Button></Popconfirm></Space>
-    <Table rowKey="id" loading={loading} dataSource={rows} scroll={{x:true}} columns={['id','user_id','user_email','reset_type_name','reset_time','old_traffic','new_traffic','trigger_source_name','metadata'].map(k=>({title:k,dataIndex:k,render:(v:any)=>typeof v==='object'?showJson(v):k.endsWith('_time')?prettyTime(v):String(v??'-')}))}/>
+    <Table rowKey="id" loading={loading} dataSource={rows} scroll={{x:true}} columns={[
+      ...['id','user_id','user_email','reset_type_name','reset_time','old_traffic','new_traffic','trigger_source_name','metadata'].map(k=>({title:k,dataIndex:k,render:(v:any)=>typeof v==='object'?showJson(v):k.endsWith('_time')?prettyTime(v):String(v??'-')})),
+      {title:'操作',render:(_:any,r:any)=><Button size="small" onClick={async()=>{try{setUserHistory((await xbTrafficUserHistory(Number(r.user_id)))?.data)}catch(e:any){message.error(e?.message||'读取用户历史失败')}}}>用户历史</Button>}
+    ]}/>
+    <Modal title="用户流量重置历史" open={!!userHistory} onCancel={()=>setUserHistory(undefined)} footer={null} width={700}><pre style={{whiteSpace:'pre-wrap'}}>{showJson(userHistory)}</pre></Modal>
   </Card>
 }
 
@@ -218,7 +223,8 @@ const SystemTab: React.FC = () => {
   const [workload,setWorkload]=useState<any[]>([])
   const [audit,setAudit]=useState<any[]>([])
   const [failed,setFailed]=useState<any[]>([])
-  const refresh=async()=>{const [s,q,w,a,f]=await Promise.all([xbSystemStatus(),xbQueueStats(),xbQueueWorkload(),xbAuditLogs(),xbFailedJobs()]);setStatus(s?.data);setQueue(q?.data);setWorkload(parseRows(w));setAudit(parseRows(a));setFailed(parseRows(f))}
+  const [masters,setMasters]=useState<any[]>([])
+  const refresh=async()=>{const [s,q,w,m,a,f]=await Promise.all([xbSystemStatus(),xbQueueStats(),xbQueueWorkload(),xbQueueMasters(),xbAuditLogs(),xbFailedJobs()]);setStatus(s?.data);setQueue(q?.data);setWorkload(parseRows(w));setMasters(parseRows(m));setAudit(parseRows(a));setFailed(parseRows(f))}
   useEffect(()=>{refresh()},[])
   return <Card title="系统状态与审计" extra={<Button icon={<ReloadOutlined />} onClick={refresh}>刷新</Button>}>
     <Row gutter={12} style={{marginBottom:16}}><Col xs={12} md={6}><Card size="small"><Statistic title="计划任务" value={status?.schedule?'正常':'异常'} /></Card></Col><Col xs={12} md={6}><Card size="small"><Statistic title="Horizon" value={status?.horizon?'正常':'异常'} /></Card></Col><Col xs={12} md={6}><Card size="small"><Statistic title="失败任务" value={queue?.failedJobs??0}/></Card></Col><Col xs={12} md={6}><Card size="small"><Statistic title="进程数" value={queue?.processes??0}/></Card></Col></Row>
@@ -226,6 +232,7 @@ const SystemTab: React.FC = () => {
       <Tabs.TabPane tab="队列负载" key="workload"><Table rowKey={(r:any)=>r.name} dataSource={workload} columns={Object.keys(workload[0]||{}).map(k=>({title:k,dataIndex:k}))}/></Tabs.TabPane>
       <Tabs.TabPane tab="审计日志" key="audit"><Table rowKey="id" dataSource={audit} scroll={{x:true}} columns={['id','admin_id','action','uri','ip','created_at','request_data'].map(k=>({title:k,dataIndex:k,render:(v:any)=>typeof v==='object'?showJson(v):String(v??'-')}))}/></Tabs.TabPane>
       <Tabs.TabPane tab="失败任务" key="failed"><Table rowKey={(r:any)=>r.id||r.uuid} dataSource={failed} scroll={{x:true}} columns={Object.keys(failed[0]||{}).map(k=>({title:k,dataIndex:k,render:(v:any)=>typeof v==='object'?showJson(v):String(v??'-')}))}/></Tabs.TabPane>
+      <Tabs.TabPane tab="Supervisor" key="masters"><Table rowKey={(r:any)=>r.name||r.pid} dataSource={masters} columns={Object.keys(masters[0]||{}).map(k=>({title:k,dataIndex:k,render:(v:any)=>typeof v==='object'?showJson(v):String(v??'-')}))}/></Tabs.TabPane>
       <Tabs.TabPane tab="队列统计" key="queue"><pre>{showJson(queue)}</pre></Tabs.TabPane>
     </Tabs>
   </Card>
