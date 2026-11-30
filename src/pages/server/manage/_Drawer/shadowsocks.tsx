@@ -183,7 +183,7 @@ const DrawerShadowsocks: FC<drawerShadowsocksProps> = (props) => {
           <div className="form-group col-md-6 col-xs-12">
             <label>{intl.formatMessage({ id: 'module.server.manage.port' })}</label>
             <Input
-              type="number"
+              type="text"
               placeholder={intl.formatMessage({ id: 'module.server.manage.port.placeholder' })}
               ref={portRef}
               defaultValue={node?.port}
