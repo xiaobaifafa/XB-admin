@@ -593,6 +593,8 @@ export async function userBatchBan(body: API.Admin.UserBatchBanParams, options?:
 
 export async function userUpdate(body: API.Admin.UserUpdateParams, options?: Record<string, any>) {
   const payload: any = { ...(body as any) }
+  if (payload.balance !== undefined) payload.balance = Number(payload.balance) / 100
+  if (payload.commission_balance !== undefined) payload.commission_balance = Number(payload.commission_balance) / 100
   return adminRequest<API.Admin.UserUpdateResult>('/user/update', {
     method: 'POST', headers: { 'Content-Type': apiContentType }, data: payload, ...(options || {}),
   })
