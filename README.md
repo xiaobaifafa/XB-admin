@@ -1,4 +1,4 @@
-# v2board-admin 完全开源版本
+# V2Board Admin 源码版本
 > 服务端版本请使用 [xflash-panda/v2board](https://github.com/xflash-panda/v2board), 不要使用原版
 
 
@@ -30,3 +30,7 @@ When the backend injects `window.settings`, the runtime defaults preserve those 
 ## Dependency installation
 
 Use Yarn to install dependencies and commit the generated `yarn.lock` file. The lockfile is intentionally not ignored so builds can be reproduced with a frozen dependency tree.
+
+## License
+
+This repository currently does not include a `LICENSE` file. Do not assume that public availability grants permission to redistribute, relicense, or use the code commercially. Confirm the rights and license terms with the original copyright holder before redistribution or commercial deployment.
