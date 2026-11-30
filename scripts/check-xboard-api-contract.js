@@ -5,6 +5,7 @@ const service = fs.readFileSync('src/services/xboard.ts', 'utf8')
 const userService = fs.readFileSync('src/services/user.ts', 'utf8')
 const v2rayDrawer = fs.readFileSync('src/pages/server/manage/_Drawer/v2ray.tsx', 'utf8')
 const tlsDrawer = fs.readFileSync('src/pages/server/manage/_Drawer/tls.tsx', 'utf8')
+const xboardPage = fs.readFileSync('src/pages/xboard/index.tsx', 'utf8')
 const contracts = JSON.parse(fs.readFileSync('contracts/xboard-admin-api.json', 'utf8'))
 
 for (const [fn, contract] of Object.entries(contracts)) {
@@ -27,5 +28,6 @@ assert(v2rayDrawer.includes('setTLSSettings(node?.tlsSettings)'), 'V2Ray editor 
 assert(v2rayDrawer.includes('setNetworkSettings(node?.networkSettings)'), 'V2Ray editor must hydrate existing network settings')
 assert(tlsDrawer.includes('setServerName(defaultSettings?.serverName ?? \'\')'), 'TLS editor must initialize the existing server name')
 assert(tlsDrawer.includes('setAllowInsecure(Number(defaultSettings?.allowInsecure ?? 0))'), 'TLS editor must initialize allow_insecure')
+assert(!xboardPage.includes('status:r.status'), 'Gift-card editor must not allow direct status rewrites')
 
 console.log(`Verified ${Object.keys(contracts).length} XBoard admin API service contracts and the logout client route.`)
