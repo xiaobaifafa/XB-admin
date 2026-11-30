@@ -89,6 +89,12 @@ const Menu: FC = () => {
             icon={menus.getIcon('8')}
           />
           <MenuItem
+            url={menus.getPath('13')}
+            name={menus.getName('13')}
+            index="13"
+            icon={menus.getIcon('13')}
+          />
+          <MenuItem
             url={menus.getPath('9')}
             name={menus.getName('9')}
             index="9"
