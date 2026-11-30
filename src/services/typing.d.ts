@@ -447,7 +447,7 @@ declare namespace API {
 
     interface V2rayTlsSettings {
       serverName: string
-      allowInsecure: number
+      allowInsecure: boolean | number
     }
 
     interface V2rayRuleSettings {
