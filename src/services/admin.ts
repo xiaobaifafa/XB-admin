@@ -582,18 +582,10 @@ export async function userBatchBan(body: API.Admin.UserBatchBanParams, options?:
 
 export async function userUpdate(body: API.Admin.UserUpdateParams, options?: Record<string, any>) {
   const payload: any = { ...(body as any) }
-  const hasInviteChange = Object.prototype.hasOwnProperty.call(payload, 'invite_user_id')
-  const inviteUserId = payload.invite_user_id
-  delete payload.invite_user_id
   if (payload.balance !== undefined) payload.balance = Number(payload.balance) / 100
   if (payload.commission_balance !== undefined) payload.commission_balance = Number(payload.commission_balance) / 100
-  const result = await adminRequest<API.Admin.UserUpdateResult>('/user/update', {
+  return adminRequest<API.Admin.UserUpdateResult>('/user/update', {
     method: 'POST', headers: { 'Content-Type': apiContentType }, data: payload, ...(options || {}),
-  })
-  if (!result || !hasInviteChange) return result
-  return adminRequest<API.Admin.UserUpdateResult>('/user/setInviteUser', {
-    method: 'POST', headers: { 'Content-Type': apiContentType },
-    data: { id: payload.id, invite_user_id: inviteUserId }, ...(options || {}),
   })
 }
 
