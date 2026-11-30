@@ -75,6 +75,18 @@ const ConfigSystemPage: FC = () => {
         return
       }
       const configGroups: any = configsResult.data
+      const rawWithdrawMethods = configGroups.invite?.commission_withdraw_method
+      let withdrawMethodText = ''
+      if (Array.isArray(rawWithdrawMethods)) {
+        withdrawMethodText = rawWithdrawMethods.join(',')
+      } else if (typeof rawWithdrawMethods === 'string') {
+        try {
+          const parsedMethods = JSON.parse(rawWithdrawMethods)
+          withdrawMethodText = Array.isArray(parsedMethods) ? parsedMethods.join(',') : rawWithdrawMethods
+        } catch {
+          withdrawMethodText = rawWithdrawMethods
+        }
+      }
       const allConfigValues = {
         ...(configGroups.site || {}),
         ...(configGroups.subscribe || {}),
@@ -138,9 +150,7 @@ const ConfigSystemPage: FC = () => {
         commissionFirstTimeEnable: Number(configsResult.data.invite.commission_first_time_enable) === 1,
         commissionWithdrawLimit: configsResult.data.invite.commission_withdraw_limit,
         commissionAutoCheckEnable: Number(configsResult.data.invite.commission_auto_check_enable) === 1,
-        commissionWithdrawMethod: Array.isArray(configsResult.data.invite.commission_withdraw_method)
-          ? configsResult.data.invite.commission_withdraw_method.join(',')
-          : (configsResult.data.invite.commission_withdraw_method ?? ''),
+        commissionWithdrawMethod: withdrawMethodText,
         withdrawCloseEnable: Number(configsResult.data.invite.withdraw_close_enable) === 1,
         onChange: saveHandler,
       })
