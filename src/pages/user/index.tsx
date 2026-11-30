@@ -80,6 +80,22 @@ const UserPage: FC = () => {
     })()
   }, [])
 
+  const exportUsers = async () => {
+    try {
+      const data = await userDumpCSV({ filter })
+      if (!data) return
+      const downloadLink = document.createElement('a')
+      downloadLink.href = window.URL.createObjectURL(new Blob([data], { type: 'text/csv' }))
+      downloadLink.setAttribute('download', `users-${moment().format('YYYY-MM-DD HH:mm:ss')}.csv`)
+      document.body.appendChild(downloadLink)
+      downloadLink.click()
+      downloadLink.remove()
+      window.URL.revokeObjectURL(downloadLink.href)
+    } catch (error: any) {
+      message.error(error?.message || '用户数据导出失败')
+    }
+  }
+
   const actionMenu = (
     <Menu>
       <Menu.Item key="export_csv">
@@ -87,25 +103,16 @@ const UserPage: FC = () => {
           to=""
           onClick={(e: React.MouseEvent) => {
             e.preventDefault()
-            userDumpCSV({ filter }).then((data: Blob) => {
-              if (data === undefined) {
-                return Promise.reject()
-              }
-              const binaryData = []
-              binaryData.push(data)
-              const downloadLink = document.createElement('a')
-              downloadLink.href = window.URL.createObjectURL(
-                new Blob(binaryData, { type: 'text/csv' }),
-              )
-              downloadLink.setAttribute(
-                'download',
-                `users-${moment().format('YYYY-MM-DD HH:MM:SS')}`,
-              )
-              document.body.appendChild(downloadLink)
-              downloadLink.click()
-              downloadLink.remove()
-              return Promise.resolve()
-            })
+            if (filter === undefined) {
+              confirm({
+                title: '确认导出全部用户数据？',
+                icon: <ExclamationCircleOutlined />,
+                content: '导出文件包含用户邮箱、余额、流量和订阅链接，请确认当前操作环境安全并妥善保管文件。',
+                onOk: exportUsers,
+              })
+              return
+            }
+            void exportUsers()
           }}
         >
           <Space>
