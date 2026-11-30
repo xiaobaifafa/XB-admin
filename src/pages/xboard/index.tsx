@@ -14,7 +14,7 @@ import {
   xbSystemStatus, xbQueueStats, xbQueueWorkload, xbQueueMasters, xbFailedJobs, xbAuditLogs,
   xbMailTemplates, xbMailTemplate, xbMailTemplateSave, xbMailTemplateReset, xbMailTemplateTest,
   xbThemes, xbThemeConfig, xbThemeSaveConfig, xbThemeDelete, xbThemeUpload,
-  xbNodesRaw, xbNodeBatchDelete, xbNodeBatchUpdate, xbNodeBatchResetTraffic, xbNodeGenerateEchKey,
+  xbNodesRaw, xbNodeBatchDelete, xbNodeBatchUpdate, xbNodeBatchResetTraffic, xbNodeResetTraffic, xbNodeGenerateEchKey,
   xbStatSummary, xbTrafficRank, xbServerYesterdayRank, xbStatRecords, xbUserTrafficStats,
 } from '@/services/xboard'
 
@@ -359,7 +359,8 @@ const NodeOperationsTab: React.FC = () => {
       <Popconfirm title={`确定删除所选 ${selected.length} 个节点？此操作不可撤销。`} onConfirm={()=>run(()=>xbNodeBatchDelete(selected),'节点已批量删除')}><Button danger disabled={!selected.length}>批量删除</Button></Popconfirm>
     </Space>
     <Table rowKey="id" loading={loading} dataSource={rows} rowSelection={{selectedRowKeys:selected,onChange:(keys)=>setSelected(keys as number[])}} scroll={{x:true}} columns={[
-      {title:'ID',dataIndex:'id'},{title:'协议',dataIndex:'type'},{title:'名称',dataIndex:'name'},{title:'地址',dataIndex:'host'},{title:'端口',dataIndex:'port'},{title:'机器 ID',dataIndex:'machine_id'},{title:'启用',dataIndex:'enabled',render:(v:any)=><Tag color={v?'green':'default'}>{v?'是':'否'}</Tag>},{title:'显示',dataIndex:'show',render:(v:any)=><Tag color={Number(v)?'blue':'default'}>{Number(v)?'是':'否'}</Tag>},{title:'权限组',dataIndex:'group_ids',render:(v:any)=>Array.isArray(v)?v.join(', '):String(v??'-')}
+      {title:'ID',dataIndex:'id'},{title:'协议',dataIndex:'type'},{title:'名称',dataIndex:'name'},{title:'地址',dataIndex:'host'},{title:'端口',dataIndex:'port'},{title:'机器 ID',dataIndex:'machine_id'},{title:'启用',dataIndex:'enabled',render:(v:any)=><Tag color={v?'green':'default'}>{v?'是':'否'}</Tag>},{title:'显示',dataIndex:'show',render:(v:any)=><Tag color={Number(v)?'blue':'default'}>{Number(v)?'是':'否'}</Tag>},{title:'权限组',dataIndex:'group_ids',render:(v:any)=>Array.isArray(v)?v.join(', '):String(v??'-')},
+      {title:'操作',render:(_:any,row:any)=><Popconfirm title="确认重置该节点流量？" onConfirm={async()=>{try{await xbNodeResetTraffic(Number(row.id));message.success('节点流量已重置');refresh()}catch(e:any){message.error(e?.message||'重置失败')}}}><Button size="small" danger>重置流量</Button></Popconfirm>}
     ]} />
     <Divider />
     <h4>生成 ECH 密钥</h4>
