@@ -1,0 +1,274 @@
+import React, { useEffect, useState } from 'react'
+import {
+  Alert, Button, Card, Col, Descriptions, Input, Modal, Popconfirm, Row,
+  Space, Statistic, Table, Tabs, Tag, Upload, message,
+} from 'antd'
+import { PlusOutlined, ReloadOutlined, EditOutlined, DeleteOutlined, UploadOutlined } from '@ant-design/icons'
+import {
+  xbMachineList, xbMachineSave, xbMachineDrop, xbMachineResetToken, xbMachineToken,
+  xbMachineInstall, xbMachineNodes, xbMachineHistory, xbRoutes, xbRouteSave, xbRouteDrop,
+  xbGiftTypes, xbGiftTemplates, xbGiftTemplateCreate, xbGiftTemplateUpdate, xbGiftTemplateDelete,
+  xbGiftGenerate, xbGiftCodes, xbGiftToggleCode, xbGiftUpdateCode, xbGiftDeleteCode,
+  xbGiftUsages, xbGiftStats, xbPlugins, xbPluginTypes, xbPluginAction, xbPluginConfig,
+  xbPluginSaveConfig, xbPluginUpload, xbTrafficLogs, xbTrafficStats, xbTrafficResetUser,
+  xbSystemStatus, xbQueueStats, xbQueueWorkload, xbFailedJobs, xbAuditLogs,
+  xbMailTemplates, xbMailTemplate, xbMailTemplateSave, xbMailTemplateReset, xbMailTemplateTest,
+  xbThemes, xbThemeConfig, xbThemeSaveConfig, xbThemeDelete, xbThemeUpload,
+} from '@/services/xboard'
+
+const { TextArea } = Input
+const parseRows = (result: any): any[] => {
+  const data = result?.data
+  if (Array.isArray(data)) return data
+  if (Array.isArray(data?.data)) return data.data
+  if (Array.isArray(data?.items)) return data.items
+  return []
+}
+const showJson = (value: any) => JSON.stringify(value ?? {}, null, 2)
+const prettyTime = (value: any) => {
+  if (!value) return '-'
+  const date = typeof value === 'number' ? new Date(value * 1000) : new Date(value)
+  return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString()
+}
+
+type JsonTableProps = {
+  title: string
+  load: () => Promise<any>
+  save: (data: any) => Promise<any>
+  remove?: (row: any) => Promise<any>
+  columns: string[]
+  createValue?: Record<string, any>
+  extraActions?: (row: any, refresh: () => void) => React.ReactNode
+}
+const JsonTable: React.FC<JsonTableProps> = ({ title, load, save, remove, columns, createValue, extraActions }) => {
+  const [rows, setRows] = useState<any[]>([])
+  const [loading, setLoading] = useState(false)
+  const [visible, setVisible] = useState(false)
+  const [editor, setEditor] = useState('{}')
+  const [editing, setEditing] = useState(false)
+  const [page, setPage] = useState(1)
+  const refresh = async () => {
+    setLoading(true)
+    try { setRows(parseRows(await load())) } catch (error: any) { message.error(error?.message || '加载失败') }
+    finally { setLoading(false) }
+  }
+  useEffect(() => { refresh() }, [])
+  const open = (row?: any) => {
+    setEditing(Boolean(row))
+    setEditor(showJson(row ?? createValue ?? {}))
+    setVisible(true)
+  }
+  const submit = async () => {
+    try {
+      const value = JSON.parse(editor)
+      await save(value)
+      message.success('保存成功')
+      setVisible(false)
+      refresh()
+    } catch (error: any) {
+      message.error(error?.message || 'JSON 格式错误或保存失败')
+    }
+  }
+  const tableColumns = columns.map((key) => ({
+    title: key,
+    dataIndex: key,
+    key,
+    ellipsis: true,
+    render: (value: any) => typeof value === 'object' && value !== null ? <span title={showJson(value)}>{showJson(value).slice(0, 90)}</span> : String(value ?? '-'),
+  }))
+  tableColumns.push({
+    title: '操作', dataIndex: '__actions', key: '__actions', ellipsis: false,
+    render: (_: any, row: any) => <Space wrap>
+      <Button size="small" icon={<EditOutlined />} onClick={() => open(row)}>编辑</Button>
+      {extraActions?.(row, refresh)}
+      {remove && <Popconfirm title="确认删除？" onConfirm={async () => { await remove(row); message.success('已删除'); refresh() }}>
+        <Button size="small" danger icon={<DeleteOutlined />}>删除</Button>
+      </Popconfirm>}
+    </Space>,
+  } as any)
+  return <Card title={title} extra={<Space><Button icon={<ReloadOutlined />} onClick={refresh}>刷新</Button><Button type="primary" icon={<PlusOutlined />} onClick={() => open()}>新增</Button></Space>}>
+    <Table rowKey={(row) => row.id ?? row.code ?? row.name ?? JSON.stringify(row)} size="small" loading={loading} dataSource={rows} columns={tableColumns as any} scroll={{ x: true }} pagination={{ current: page, pageSize: 15, showSizeChanger: false, onChange: setPage }} />
+    <Modal title={editing ? '编辑' : '新增'} open={visible} onCancel={() => setVisible(false)} onOk={submit} width={760} okText="保存">
+      <Alert type="info" showIcon message="按 XBoard 接口字段编辑 JSON。未知字段请保留，避免覆盖后端配置。" style={{ marginBottom: 12 }} />
+      <TextArea value={editor} onChange={(e) => setEditor(e.target.value)} rows={18} spellCheck={false} />
+    </Modal>
+  </Card>
+}
+
+const MachineTab: React.FC = () => {
+  const [rows, setRows] = useState<any[]>([])
+  const [loading, setLoading] = useState(false)
+  const [editor, setEditor] = useState('{}')
+  const [visible, setVisible] = useState(false)
+  const [tokenText, setTokenText] = useState('')
+  const [tokenVisible, setTokenVisible] = useState(false)
+  const [detail, setDetail] = useState<any>()
+  const refresh = async () => { setLoading(true); try { setRows(parseRows(await xbMachineList())) } finally { setLoading(false) } }
+  useEffect(() => { refresh() }, [])
+  const save = async () => { try { await xbMachineSave(JSON.parse(editor)); message.success('保存成功'); setVisible(false); refresh() } catch (e: any) { message.error(e?.message || 'JSON 格式错误') } }
+  const cols: any[] = [
+    { title: 'ID', dataIndex: 'id' }, { title: '名称', dataIndex: 'name' }, { title: '备注', dataIndex: 'notes' },
+    { title: '关联节点', dataIndex: 'servers_count' }, { title: '状态', dataIndex: 'is_active', render: (v: any) => <Tag color={v ? 'green' : 'default'}>{v ? '启用' : '停用'}</Tag> },
+    { title: '最近在线', dataIndex: 'last_seen_at', render: prettyTime },
+    { title: '操作', render: (_: any, row: any) => <Space wrap>
+      <Button size="small" onClick={() => { setEditor(showJson(row)); setVisible(true) }}>编辑</Button>
+      <Button size="small" onClick={async () => { const r: any = await xbMachineInstall(row.id); setTokenText(r?.data?.command || showJson(r)); setTokenVisible(true) }}>安装命令</Button>
+      <Button size="small" onClick={async () => { const r: any = await xbMachineToken(row.id); setTokenText(r?.data?.token || showJson(r)); setTokenVisible(true) }}>查看 Token</Button>
+      <Button size="small" onClick={async () => { const r: any = await xbMachineResetToken(row.id); setTokenText(r?.data?.token || showJson(r)); setTokenVisible(true); refresh() }}>重置 Token</Button>
+      <Button size="small" onClick={async () => { const [nodes, history] = await Promise.all([xbMachineNodes(row.id), xbMachineHistory(row.id)]); setDetail({ machine: row, nodes: nodes?.data, history: history?.data }); }}>节点/负载</Button>
+      <Popconfirm title="删除机器并解除关联节点？" onConfirm={async () => { await xbMachineDrop(row.id); refresh() }}><Button size="small" danger>删除</Button></Popconfirm>
+    </Space> },
+  ]
+  return <Card title="机器管理" extra={<Space><Button onClick={refresh} icon={<ReloadOutlined />}>刷新</Button><Button type="primary" icon={<PlusOutlined />} onClick={() => { setEditor(showJson({ name: '', notes: '', is_active: true })); setVisible(true) }}>添加机器</Button></Space>}>
+    <Table rowKey="id" loading={loading} dataSource={rows} columns={cols} scroll={{ x: true }} />
+    <Modal title="机器配置 JSON" open={visible} onCancel={() => setVisible(false)} onOk={save} width={700}><TextArea rows={12} value={editor} onChange={e => setEditor(e.target.value)} /></Modal>
+    <Modal title="机器信息" open={!!detail} onCancel={() => setDetail(undefined)} footer={null} width={760}>
+      {detail && <><Descriptions bordered size="small" column={2}><Descriptions.Item label="机器">{detail.machine.name}</Descriptions.Item><Descriptions.Item label="节点数">{detail.nodes?.length ?? 0}</Descriptions.Item></Descriptions><h4>关联节点</h4><pre>{showJson(detail.nodes)}</pre><h4>最近 24 小时负载历史</h4><pre>{showJson(detail.history)}</pre></>}
+    </Modal>
+    <Modal title="敏感信息" open={tokenVisible} onCancel={() => setTokenVisible(false)} footer={<Button onClick={() => { navigator.clipboard?.writeText(tokenText); message.success('已复制') }}>复制</Button>}><TextArea rows={6} value={tokenText} readOnly /></Modal>
+  </Card>
+}
+
+const GiftTab: React.FC = () => {
+  const [codes, setCodes] = useState<any[]>([])
+  const [usages, setUsages] = useState<any[]>([])
+  const [stats, setStats] = useState<any>()
+  const [types, setTypes] = useState<any>({})
+  const [codeLoading, setCodeLoading] = useState(false)
+  const [generateVisible, setGenerateVisible] = useState(false)
+  const [generateText, setGenerateText] = useState(showJson({ template_id: 1, count: 10, prefix: 'GC', max_usage: 1 }))
+  const [filter, setFilter] = useState('')
+  const [tab, setTab] = useState('templates')
+  useEffect(() => { xbGiftTypes().then(r => setTypes(r?.data || {})); xbGiftStats().then(r => setStats(r?.data)) }, [])
+  const refreshCodes = async () => { setCodeLoading(true); try { setCodes(parseRows(await xbGiftCodes(filter ? { batch_id: filter } : {}))) } finally { setCodeLoading(false) } }
+  const refreshUsages = async () => setUsages(parseRows(await xbGiftUsages()))
+  useEffect(() => { if (tab === 'codes') refreshCodes(); if (tab === 'usages') refreshUsages() }, [tab])
+  const templates = <JsonTable title="礼品卡模板" load={() => xbGiftTemplates()} columns={['id','name','type_name','status','codes_count','used_count','sort']} createValue={{ name: '', description: '', type: 1, status: true, conditions: {}, rewards: {}, limits: {}, special_config: {}, theme_color: '#1890ff', sort: 0 }} save={async (v) => v.id ? xbGiftTemplateUpdate(v) : xbGiftTemplateCreate(v)} remove={row => xbGiftTemplateDelete(row.id)} />
+  return <Card title="礼品卡管理">
+    <Row gutter={12} style={{ marginBottom: 16 }}>
+      {Object.entries(stats?.total_stats || {}).map(([key, value]) => <Col xs={12} md={4} key={key}><Card size="small"><Statistic title={key} value={Number(value || 0)} /></Card></Col>)}
+    </Row>
+    <Tabs activeKey={tab} onChange={setTab}>
+      <Tabs.TabPane tab="模板" key="templates">{templates}</Tabs.TabPane>
+      <Tabs.TabPane tab="兑换码" key="codes">
+        <Space style={{ marginBottom: 12 }}><Input placeholder="按批次号筛选" value={filter} onChange={e => setFilter(e.target.value)} /><Button onClick={refreshCodes}>查询</Button><Button type="primary" onClick={() => setGenerateVisible(true)}>批量生成</Button></Space>
+        <Table rowKey="id" loading={codeLoading} dataSource={codes} scroll={{ x: true }} columns={[
+          { title:'ID',dataIndex:'id' },{ title:'兑换码',dataIndex:'code' },{ title:'模板',dataIndex:'template_name' },{ title:'批次',dataIndex:'batch_id' },{ title:'状态',dataIndex:'status_name' },{ title:'使用者',dataIndex:'user_email' },{ title:'使用次数',render:(_:any,r:any)=>`${r.usage_count}/${r.max_usage}` },{ title:'操作',render:(_:any,r:any)=><Space><Button size="small" onClick={async()=>{await xbGiftToggleCode(r.id,Number(r.status)===3?'enable':'disable');refreshCodes()}}>{Number(r.status)===3?'启用':'禁用'}</Button><Popconfirm title="确认删除兑换码？" onConfirm={async()=>{await xbGiftDeleteCode(r.id);refreshCodes()}}><Button size="small" danger>删除</Button></Popconfirm></Space> }
+        ]} />
+      </Tabs.TabPane>
+      <Tabs.TabPane tab="使用记录" key="usages"><Table rowKey="id" dataSource={usages} scroll={{ x: true }} columns={['id','code','template_name','user_email','invite_user_email','rewards_given','invite_rewards','created_at'].map(k=>({title:k,dataIndex:k,render:(v:any)=>typeof v==='object'?showJson(v):String(v??'-')}))} /></Tabs.TabPane>
+      <Tabs.TabPane tab="统计" key="stats"><pre>{showJson(stats)}</pre><Button onClick={async()=>setStats((await xbGiftStats())?.data)}>刷新统计</Button></Tabs.TabPane>
+    </Tabs>
+    <Modal title="批量生成兑换码" open={generateVisible} onCancel={()=>setGenerateVisible(false)} onOk={async()=>{try{const r=await xbGiftGenerate(JSON.parse(generateText));message.success(r?.data?.message||'生成成功');setGenerateVisible(false);setTab('codes');refreshCodes()}catch(e:any){message.error(e?.message||'生成失败')}}} width={650}><Alert type="warning" message="单次最多生成 10000 个兑换码，请确认模板 ID 和数量。" /><TextArea rows={10} value={generateText} onChange={e=>setGenerateText(e.target.value)} /></Modal>
+  </Card>
+}
+
+const PluginTab: React.FC = () => {
+  const [rows,setRows]=useState<any[]>([])
+  const [loading,setLoading]=useState(false)
+  const [config,setConfig]=useState<any>()
+  const [configText,setConfigText]=useState('{}')
+  const [readme,setReadme]=useState('')
+  const refresh=async()=>{setLoading(true);try{setRows(parseRows(await xbPlugins()))}finally{setLoading(false)}}
+  useEffect(()=>{refresh();xbPluginTypes()},[])
+  const action=async(a:string,code:string)=>{try{await xbPluginAction(a,code);message.success('操作成功');refresh()}catch(e:any){message.error(e?.message||'操作失败')}}
+  return <Card title="插件管理" extra={<Space><Upload accept=".zip" showUploadList={false} beforeUpload={async file=>{try{await xbPluginUpload(file);message.success('上传成功');refresh()}catch(e:any){message.error('上传失败')}return false}}><Button icon={<UploadOutlined />}>上传插件 ZIP</Button></Upload><Button icon={<ReloadOutlined />} onClick={refresh}>刷新</Button></Space>}>
+    <Table rowKey="code" loading={loading} dataSource={rows} scroll={{x:true}} columns={[
+      {title:'插件',dataIndex:'name',render:(v:any,r:any)=><><b>{v}</b><div>{r.code}</div></>},{title:'版本',dataIndex:'version'},{title:'类型',dataIndex:'type'},{title:'作者',dataIndex:'author'},{title:'状态',render:(_:any,r:any)=><Space><Tag color={r.is_installed?'blue':'default'}>{r.is_installed?'已安装':'未安装'}</Tag>{r.is_enabled&&<Tag color="green">运行中</Tag>}{r.need_upgrade&&<Tag color="orange">可升级</Tag>}</Space>},{title:'操作',render:(_:any,r:any)=><Space wrap>
+        {!r.is_installed&&<Button size="small" onClick={()=>action('install',r.code)}>安装</Button>}
+        {r.is_installed&&!r.is_enabled&&<Button size="small" onClick={()=>action('enable',r.code)}>启用</Button>}
+        {r.is_installed&&r.is_enabled&&<Button size="small" onClick={()=>action('disable',r.code)}>禁用</Button>}
+        {r.is_installed&&<Button size="small" onClick={()=>action('upgrade',r.code)}>升级</Button>}
+        <Button size="small" onClick={()=>{setReadme(r.readme||'');setConfig({code:r.code,config:r.config});setConfigText(showJson(r.config))}}>配置</Button>
+        {r.can_be_deleted&&<Popconfirm title="确认删除插件？" onConfirm={()=>action('delete',r.code)}><Button danger size="small">删除</Button></Popconfirm>}
+        {r.is_installed&&!r.is_enabled&&<Popconfirm title="确认卸载插件？" onConfirm={()=>action('uninstall',r.code)}><Button danger size="small">卸载</Button></Popconfirm>}
+      </Space>}
+    ]}/>
+    <Modal title={config?.code ? `插件配置：${config.code}` : '插件配置'} open={!!config} onCancel={()=>setConfig(undefined)} onOk={async()=>{try{await xbPluginSaveConfig(config.code,JSON.parse(configText));message.success('配置已保存');setConfig(undefined)}catch(e:any){message.error(e?.message||'JSON 格式错误或保存失败')}}} width={760}>
+      {readme&&<Alert type="info" message="插件说明" description={<pre style={{whiteSpace:'pre-wrap',maxHeight:180,overflow:'auto'}}>{readme}</pre>} />}
+      <TextArea rows={16} value={configText} onChange={e=>setConfigText(e.target.value)} />
+    </Modal>
+  </Card>
+}
+
+const TrafficTab: React.FC = () => {
+  const [rows,setRows]=useState<any[]>([])
+  const [stats,setStats]=useState<any>()
+  const [userId,setUserId]=useState('')
+  const [reason,setReason]=useState('')
+  const [loading,setLoading]=useState(false)
+  const refresh=async()=>{setLoading(true);try{setRows(parseRows(await xbTrafficLogs()));setStats((await xbTrafficStats())?.data)}finally{setLoading(false)}}
+  useEffect(()=>{refresh()},[])
+  return <Card title="流量重置管理" extra={<Button icon={<ReloadOutlined />} onClick={refresh}>刷新</Button>}>
+    <Row gutter={12} style={{marginBottom:16}}>{Object.entries(stats||{}).map(([k,v])=><Col xs={12} md={6} key={k}><Card size="small"><Statistic title={k} value={Number(v||0)}/></Card></Col>)}</Row>
+    <Space wrap style={{marginBottom:12}}><Input placeholder="用户 ID" value={userId} onChange={e=>setUserId(e.target.value)} style={{width:140}}/><Input placeholder="重置原因（可选）" value={reason} onChange={e=>setReason(e.target.value)} style={{width:240}}/><Popconfirm title={`确认重置用户 ${userId} 的流量？`} onConfirm={async()=>{if(!/^\d+$/.test(userId)){message.error('请输入有效用户 ID');return}try{await xbTrafficResetUser({user_id:Number(userId),reason});message.success('流量重置成功');refresh()}catch(e:any){message.error(e?.message||'重置失败')}}}><Button danger>手动重置用户流量</Button></Popconfirm></Space>
+    <Table rowKey="id" loading={loading} dataSource={rows} scroll={{x:true}} columns={['id','user_id','user_email','reset_type_name','reset_time','old_traffic','new_traffic','trigger_source_name','metadata'].map(k=>({title:k,dataIndex:k,render:(v:any)=>typeof v==='object'?showJson(v):k.endsWith('_time')?prettyTime(v):String(v??'-')}))}/>
+  </Card>
+}
+
+const SystemTab: React.FC = () => {
+  const [status,setStatus]=useState<any>()
+  const [queue,setQueue]=useState<any>()
+  const [workload,setWorkload]=useState<any[]>([])
+  const [audit,setAudit]=useState<any[]>([])
+  const [failed,setFailed]=useState<any[]>([])
+  const refresh=async()=>{const [s,q,w,a,f]=await Promise.all([xbSystemStatus(),xbQueueStats(),xbQueueWorkload(),xbAuditLogs(),xbFailedJobs()]);setStatus(s?.data);setQueue(q?.data);setWorkload(parseRows(w));setAudit(parseRows(a));setFailed(parseRows(f))}
+  useEffect(()=>{refresh()},[])
+  return <Card title="系统状态与审计" extra={<Button icon={<ReloadOutlined />} onClick={refresh}>刷新</Button>}>
+    <Row gutter={12} style={{marginBottom:16}}><Col xs={12} md={6}><Card size="small"><Statistic title="计划任务" value={status?.schedule?'正常':'异常'} /></Card></Col><Col xs={12} md={6}><Card size="small"><Statistic title="Horizon" value={status?.horizon?'正常':'异常'} /></Card></Col><Col xs={12} md={6}><Card size="small"><Statistic title="失败任务" value={queue?.failedJobs??0}/></Card></Col><Col xs={12} md={6}><Card size="small"><Statistic title="进程数" value={queue?.processes??0}/></Card></Col></Row>
+    <Tabs>
+      <Tabs.TabPane tab="队列负载" key="workload"><Table rowKey={(r:any)=>r.name} dataSource={workload} columns={Object.keys(workload[0]||{}).map(k=>({title:k,dataIndex:k}))}/></Tabs.TabPane>
+      <Tabs.TabPane tab="审计日志" key="audit"><Table rowKey="id" dataSource={audit} scroll={{x:true}} columns={['id','admin_id','action','uri','ip','created_at','request_data'].map(k=>({title:k,dataIndex:k,render:(v:any)=>typeof v==='object'?showJson(v):String(v??'-')}))}/></Tabs.TabPane>
+      <Tabs.TabPane tab="失败任务" key="failed"><Table rowKey={(r:any)=>r.id||r.uuid} dataSource={failed} scroll={{x:true}} columns={Object.keys(failed[0]||{}).map(k=>({title:k,dataIndex:k,render:(v:any)=>typeof v==='object'?showJson(v):String(v??'-')}))}/></Tabs.TabPane>
+      <Tabs.TabPane tab="队列统计" key="queue"><pre>{showJson(queue)}</pre></Tabs.TabPane>
+    </Tabs>
+  </Card>
+}
+
+const MailTab: React.FC = () => {
+  const [rows,setRows]=useState<any[]>([])
+  const [editor,setEditor]=useState<any>()
+  const [text,setText]=useState('{}')
+  const refresh=async()=>setRows(parseRows(await xbMailTemplates()))
+  useEffect(()=>{refresh()},[])
+  return <Card title="邮件模板管理" extra={<Button onClick={refresh}>刷新</Button>}>
+    <Table rowKey="name" dataSource={rows} columns={[
+      {title:'模板',dataIndex:'label'},{title:'标识',dataIndex:'name'},{title:'自定义',dataIndex:'customized',render:(v:any)=><Tag color={v?'blue':'default'}>{v?'已自定义':'默认模板'}</Tag>},{title:'主题',dataIndex:'subject'},{title:'更新时间',dataIndex:'updated_at',render:prettyTime},
+      {title:'操作',render:(_:any,r:any)=><Space><Button size="small" onClick={async()=>{const result:any=await xbMailTemplate(r.name);setEditor(r.name);setText(showJson(result?.data||{}))}}>编辑</Button><Button size="small" onClick={async()=>{await xbMailTemplateTest({name:r.name});message.success('测试邮件已发送')}}>测试发送</Button><Popconfirm title="恢复系统默认模板？" onConfirm={async()=>{await xbMailTemplateReset(r.name);refresh()}}><Button size="small">重置默认</Button></Popconfirm></Space>}
+    ]}/>
+    <Modal title={`邮件模板：${editor||''}`} open={!!editor} onCancel={()=>setEditor(undefined)} onOk={async()=>{try{const value=JSON.parse(text);await xbMailTemplateSave({name:editor,subject:value.subject,content:value.content});message.success('保存成功');setEditor(undefined);refresh()}catch(e:any){message.error(e?.message||'JSON 格式错误或保存失败')}}} width={780}><Alert type="info" message="支持模板变量占位符，保存前请保留 required_vars 中要求的变量。" /><TextArea rows={18} value={text} onChange={e=>setText(e.target.value)}/></Modal>
+  </Card>
+}
+
+const ThemeTab: React.FC = () => {
+  const [themes,setThemes]=useState<any[]>([])
+  const [active,setActive]=useState('')
+  const [editor,setEditor]=useState<any>()
+  const [text,setText]=useState('{}')
+  const refresh=async()=>{const r:any=await xbThemes();setThemes(r?.data?.themes||[]);setActive(r?.data?.active||'')}
+  useEffect(()=>{refresh()},[])
+  return <Card title="主题管理" extra={<Space><Upload accept=".zip" showUploadList={false} beforeUpload={async file=>{try{await xbThemeUpload(file);message.success('主题上传成功');refresh()}catch(e:any){message.error(e?.message||'上传失败')}return false}}><Button icon={<UploadOutlined />}>上传主题 ZIP</Button></Upload><Button onClick={refresh}>刷新</Button></Space>}>
+    <Alert type="info" message={`当前启用主题：${active||'-'}。主题切换以 XBoard 后端当前暴露的接口为准。`} style={{marginBottom:12}}/>
+    <Table rowKey={(r:any)=>r.name||r.code} dataSource={themes} columns={[
+      {title:'主题',dataIndex:'name'},{title:'当前状态',render:(_:any,r:any)=>(r.name||r.code)===active?<Tag color="green">当前使用</Tag>:'-'},{title:'操作',render:(_:any,r:any)=><Space><Button size="small" onClick={async()=>{const name=r.name||r.code;const x:any=await xbThemeConfig(name);setEditor(name);setText(showJson(x?.data||{}))}}>配置</Button><Popconfirm title="确认删除主题？" onConfirm={async()=>{await xbThemeDelete(r.name||r.code);refresh()}}><Button size="small" danger>删除</Button></Popconfirm></Space>}
+    ]}/>
+    <Modal title={`主题配置：${editor||''}`} open={!!editor} onCancel={()=>setEditor(undefined)} onOk={async()=>{try{await xbThemeSaveConfig(editor,JSON.parse(text));message.success('保存成功');setEditor(undefined)}catch(e:any){message.error(e?.message||'保存失败')}}} width={760}><TextArea rows={18} value={text} onChange={e=>setText(e.target.value)}/></Modal>
+  </Card>
+}
+
+const XBoardAdminPage: React.FC = () => (
+  <div className="p-0 p-lg-4">
+    <Alert type="info" showIcon message="XBoard 原生功能扩展" description="以下页面直接调用当前 Newxb 后端 AdminRoute 中的 XBoard 专属接口。复杂配置采用 JSON 编辑方式，保留后端字段，不会擅自简化配置结构。" style={{marginBottom:16}} />
+    <Tabs defaultActiveKey="machines" destroyInactiveTabPane>
+      <Tabs.TabPane tab="机器管理" key="machines"><MachineTab /></Tabs.TabPane>
+      <Tabs.TabPane tab="路由规则" key="routes"><JsonTable title="服务器路由规则" load={xbRoutes} save={xbRouteSave} remove={r=>xbRouteDrop(r.id)} columns={['id','remarks','action','action_value','match']} createValue={{remarks:'',match:[],action:'proxy',action_value:''}} /></Tabs.TabPane>
+      <Tabs.TabPane tab="礼品卡" key="gift"><GiftTab /></Tabs.TabPane>
+      <Tabs.TabPane tab="插件" key="plugins"><PluginTab /></Tabs.TabPane>
+      <Tabs.TabPane tab="流量重置" key="traffic"><TrafficTab /></Tabs.TabPane>
+      <Tabs.TabPane tab="系统审计" key="system"><SystemTab /></Tabs.TabPane>
+      <Tabs.TabPane tab="邮件模板" key="mail"><MailTab /></Tabs.TabPane>
+      <Tabs.TabPane tab="主题管理" key="themes"><ThemeTab /></Tabs.TabPane>
+    </Tabs>
+  </div>
+)
+export default XBoardAdminPage
