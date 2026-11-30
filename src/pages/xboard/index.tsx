@@ -147,6 +147,7 @@ const GiftTab: React.FC = () => {
   useEffect(() => { if (tab === 'codes') refreshCodes(); if (tab === 'usages') refreshUsages() }, [tab])
   const templates = <JsonTable title="礼品卡模板" load={() => xbGiftTemplates()} columns={['id','name','type_name','status','codes_count','used_count','sort']} createValue={{ name: '', description: '', type: 1, status: true, conditions: {}, rewards: {}, limits: {}, special_config: {}, theme_color: '#1890ff', sort: 0 }} save={async (v) => v.id ? xbGiftTemplateUpdate(v) : xbGiftTemplateCreate(v)} remove={row => xbGiftTemplateDelete(row.id)} />
   return <Card title="礼品卡管理">
+    <Alert type="info" message="礼品卡类型" description={showJson(types)} style={{marginBottom:12}} />
     <Row gutter={12} style={{ marginBottom: 16 }}>
       {Object.entries(stats?.total_stats || {}).map(([key, value]) => <Col xs={12} md={4} key={key}><Card size="small"><Statistic title={key} value={Number(value || 0)} /></Card></Col>)}
     </Row>
@@ -172,13 +173,15 @@ const GiftTab: React.FC = () => {
 const PluginTab: React.FC = () => {
   const [rows,setRows]=useState<any[]>([])
   const [loading,setLoading]=useState(false)
+  const [pluginTypes,setPluginTypes]=useState<any[]>([])
   const [config,setConfig]=useState<any>()
   const [configText,setConfigText]=useState('{}')
   const [readme,setReadme]=useState('')
   const refresh=async()=>{setLoading(true);try{setRows(parseRows(await xbPlugins()))}finally{setLoading(false)}}
-  useEffect(()=>{refresh();xbPluginTypes()},[])
+  useEffect(()=>{refresh();xbPluginTypes().then((result:any)=>setPluginTypes(parseRows(result)))},[])
   const action=async(a:string,code:string)=>{try{await xbPluginAction(a,code);message.success('操作成功');refresh()}catch(e:any){message.error(e?.message||'操作失败')}}
   return <Card title="插件管理" extra={<Space><Upload accept=".zip" showUploadList={false} beforeUpload={async file=>{try{await xbPluginUpload(file);message.success('上传成功');refresh()}catch(e:any){message.error('上传失败')}return false}}><Button icon={<UploadOutlined />}>上传插件 ZIP</Button></Upload><Button icon={<ReloadOutlined />} onClick={refresh}>刷新</Button></Space>}>
+    {pluginTypes.length > 0 && <Alert type="info" message="插件类型" description={showJson(pluginTypes)} style={{marginBottom:12}} />}
     <Table rowKey="code" loading={loading} dataSource={rows} scroll={{x:true}} columns={[
       {title:'插件',dataIndex:'name',render:(v:any,r:any)=><><b>{v}</b><div>{r.code}</div></>},{title:'版本',dataIndex:'version'},{title:'类型',dataIndex:'type'},{title:'作者',dataIndex:'author'},{title:'状态',render:(_:any,r:any)=><Space><Tag color={r.is_installed?'blue':'default'}>{r.is_installed?'已安装':'未安装'}</Tag>{r.is_enabled&&<Tag color="green">运行中</Tag>}{r.need_upgrade&&<Tag color="orange">可升级</Tag>}</Space>},{title:'操作',render:(_:any,r:any)=><Space wrap>
         {!r.is_installed&&<Button size="small" onClick={()=>action('install',r.code)}>安装</Button>}
