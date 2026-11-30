@@ -59,4 +59,4 @@ assert(assignOrderModal.includes('!Number.isInteger(totalAmount) || totalAmount 
 console.log(`Verified ${Object.keys(contracts).length} XBoard admin API service contracts and the logout client route.`)
 
 assert(service.includes("'!=': 'neq'"), 'Not-equal filters must map to a true neq operator')
-assert(service.includes("'<>' : 'neq'") || service.includes("'<>' : 'neq'" ) || service.includes("'<>' : 'neq'"), 'Not-equal aliases must map to neq')
+assert(service.includes("'<>': 'neq'"), 'Not-equal aliases must map to neq')
