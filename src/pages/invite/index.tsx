@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Alert, Button, Card, Input, Table, Space, message } from 'antd'
 import { ReloadOutlined } from '@ant-design/icons'
 import { xbInviteStats } from '@/services/xboard'
@@ -23,12 +23,11 @@ const InvitePage: React.FC = () => {
     }
   }
 
-  const filtered = rows.filter((row) =>
-    !keyword || String(row.user_id).includes(keyword) || String(row.email).toLowerCase().includes(keyword.toLowerCase()))
+  useEffect(() => { refresh(1) }, [])
   return <div className="p-0 p-lg-4">
     <Card title="邀请记录统计" extra={<Space><Input placeholder="搜索邀请人 ID / 邮箱" value={keyword} onChange={e => setKeyword(e.target.value)} allowClear /><Button icon={<ReloadOutlined />} onClick={() => refresh(1)} loading={loading}>统计 / 查询</Button></Space>}>
       <Alert style={{ marginBottom: 12 }} type="info" showIcon message="邀请码生成与邀请转化统计" description="生成邀请码数量来自 XBoard 邀请码记录；邀请人数按 invite_user_id 关系统计；付费人数按被邀请用户至少存在一笔非未支付、非已取消订单统计。" />
-      <Table rowKey="user_id" loading={loading} dataSource={filtered} pagination={{ current, pageSize: 20, total, onChange: refresh }} scroll={{ x: true }} columns={[
+      <Table rowKey="user_id" loading={loading} dataSource={rows} pagination={{ current, pageSize: 20, total, onChange: refresh }} scroll={{ x: true }} columns={[
         { title: '邀请人 ID', dataIndex: 'user_id' },
         { title: '邀请人邮箱', dataIndex: 'email' },
         { title: '生成邀请码数', dataIndex: 'invite_codes_count', sorter: (a: any, b: any) => a.invite_codes_count - b.invite_codes_count },
