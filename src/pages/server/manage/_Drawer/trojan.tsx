@@ -182,7 +182,7 @@ const DrawerTrojan: FC<drawerTrojanProps> = (props) => {
             <label>{intl.formatMessage({ id: 'module.server.manage.port' })}</label>
             <Input
               placeholder={intl.formatMessage({ id: 'module.server.manage.port.placeholder' })}
-              type="number"
+              type="text"
               ref={portRef}
               defaultValue={node?.port}
             />
