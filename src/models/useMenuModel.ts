@@ -81,12 +81,12 @@ export const menus: Menus = {
     '12': {
       name: 'module.xboard',
       path: '/xboard',
-      icon: 'settings',
+      icon: 'wrench',
     },
     '13': {
       name: 'module.invite_records',
       path: '/invite',
-      icon: 'user-round-plus',
+      icon: 'users',
     },
   },
   getPath: (index: string): string => {
