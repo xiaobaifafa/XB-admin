@@ -185,7 +185,7 @@ const PluginTab: React.FC = () => {
         {r.is_installed&&!r.is_enabled&&<Button size="small" onClick={()=>action('enable',r.code)}>启用</Button>}
         {r.is_installed&&r.is_enabled&&<Button size="small" onClick={()=>action('disable',r.code)}>禁用</Button>}
         {r.is_installed&&<Button size="small" onClick={()=>action('upgrade',r.code)}>升级</Button>}
-        <Button size="small" onClick={()=>{setReadme(r.readme||'');setConfig({code:r.code,config:r.config});setConfigText(showJson(r.config))}}>配置</Button>
+        <Button size="small" onClick={async()=>{try{const result:any=await xbPluginConfig(r.code);setReadme(r.readme||'');setConfig({code:r.code,config:result?.data||r.config});setConfigText(showJson(result?.data||r.config))}catch(e:any){message.error(e?.message||'读取插件配置失败')}}}>配置</Button>
         {r.can_be_deleted&&<Popconfirm title="确认删除插件？" onConfirm={()=>action('delete',r.code)}><Button danger size="small">删除</Button></Popconfirm>}
         {r.is_installed&&!r.is_enabled&&<Popconfirm title="确认卸载插件？" onConfirm={()=>action('uninstall',r.code)}><Button danger size="small">卸载</Button></Popconfirm>}
       </Space>}
