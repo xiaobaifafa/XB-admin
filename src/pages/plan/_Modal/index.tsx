@@ -73,7 +73,7 @@ const ModalPlan: FC<modalPlanProps> = (props) => {
       device_limit: deviceLimitRef.current?.input.value === '' ? null : Number(deviceLimitRef.current?.input.value),
       capacity_limit: capacityLimitRef.current?.input.value === '' ? null : Number(capacityLimitRef.current?.input.value),
       reset_traffic_method: resetTrafficMethod === 'system' ? null : Number(resetTrafficMethod),
-      tags: tagsText.split(',').map((tag) => tag.trim()).filter(Boolean),
+      tags: tagsText.split(',').map((tag: string) => tag.trim()).filter(Boolean),
       force_update: forceUpdate,
       month_price: monthPriceRef.current?.input.value,
       quarter_price: quarterPriceRef.current?.input.value,
