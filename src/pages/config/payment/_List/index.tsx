@@ -2,9 +2,9 @@ import type { FC } from 'react'
 import { Table, Divider, Switch, Tooltip, message, Space } from 'antd'
 import { useIntl, Link } from 'umi'
 import React, { useState } from 'react'
-import { QuestionCircleOutlined } from '@ant-design/icons'
+import { QuestionCircleOutlined, ArrowUpOutlined, ArrowDownOutlined } from '@ant-design/icons'
 import { paymentDrop } from '@/services'
-import { xbPaymentShow } from '@/services/xboard'
+import { xbPaymentShow, xbPaymentSort } from '@/services/xboard'
 import ModalEdit from '../_Modal/edit'
 
 const { Column } = Table
@@ -38,6 +38,22 @@ const List: FC<listProps> = (props) => {
   const enableChangeHandler = async (_checked: boolean, id: number) => {
     const result = await xbPaymentShow(id)
     if (result !== undefined) onEditSuccess()
+  }
+
+  const movePayment = async (id: number, direction: -1 | 1) => {
+    const current = dataSource.findIndex((item) => item.id === id)
+    const next = current + direction
+    if (current < 0 || next < 0 || next >= dataSource.length) return
+    const ordered = [...dataSource]
+    const [item] = ordered.splice(current, 1)
+    ordered.splice(next, 0, item)
+    try {
+      await xbPaymentSort(ordered.map((payment) => payment.id))
+      message.success('支付方式顺序已保存')
+      onEditSuccess()
+    } catch (error: any) {
+      message.error(error?.message || '排序保存失败')
+    }
   }
 
   const dropHandler = async (id: number) => {
@@ -134,6 +150,14 @@ const List: FC<listProps> = (props) => {
                 }}
               >
                 {intl.formatMessage({ id: 'module.config.payment.list.column.action.drop' })}
+              </Link>
+              <Divider type="vertical" />
+              <Link to="" onClick={(e: React.MouseEvent) => { e.preventDefault(); movePayment(record.id, -1) }}>
+                <ArrowUpOutlined />
+              </Link>
+              <Divider type="vertical" />
+              <Link to="" onClick={(e: React.MouseEvent) => { e.preventDefault(); movePayment(record.id, 1) }}>
+                <ArrowDownOutlined />
               </Link>
             </>
           )}
