@@ -1,5 +1,5 @@
 import type { FC } from 'react'
-import classNames from 'classnames/bind'
+import classNames from 'classnames'
 import { Link, useModel } from 'umi'
 
 export interface MenuItemProps {
