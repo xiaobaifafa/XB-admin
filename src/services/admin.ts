@@ -7,7 +7,7 @@ const adminRequest = <T = any>(uri: string, options?: Record<string, any>) =>
 
 const toXBFilters = (filters?: any[]) => filters?.map((filter) => {
   if (filter.id) return filter
-  const operators: Record<string, string> = { '=': 'eq', '==': 'eq', '>': 'gt', '>=': 'gte', '<': 'lt', '<=': 'lte', like: 'like', '!=': 'notlike', '<>': 'notlike' }
+  const operators: Record<string, string> = { '=': 'eq', '==': 'eq', '>': 'gt', '>=': 'gte', '<': 'lt', '<=': 'lte', like: 'like', '!=': 'neq', '<>': 'neq' }
   return { id: filter.key, value: `${operators[filter.condition] ?? 'like'}:${filter.value}` }
 })
 
