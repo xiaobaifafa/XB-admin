@@ -34,9 +34,9 @@ const ModalPlan: FC<modalPlanProps> = (props) => {
     if (!visible) return
     setForceUpdate(false)
     setTagsText((defaultPlan as any)?.tags?.join(', ') || '')
-    if (speedLimitRef.current?.input) speedLimitRef.current.input.value = String((defaultPlan as any)?.speed_limit ?? 0)
-    if (deviceLimitRef.current?.input) deviceLimitRef.current.input.value = String((defaultPlan as any)?.device_limit ?? 0)
-    if (capacityLimitRef.current?.input) capacityLimitRef.current.input.value = String((defaultPlan as any)?.capacity_limit ?? 0)
+    if (speedLimitRef.current?.input) speedLimitRef.current.input.value = String((defaultPlan as any)?.speed_limit ?? '')
+    if (deviceLimitRef.current?.input) deviceLimitRef.current.input.value = String((defaultPlan as any)?.device_limit ?? '')
+    if (capacityLimitRef.current?.input) capacityLimitRef.current.input.value = String((defaultPlan as any)?.capacity_limit ?? '')
     setResetTrafficMethod((defaultPlan as any)?.reset_traffic_method == null ? 'system' : String((defaultPlan as any).reset_traffic_method))
   }, [visible, defaultPlan?.id])
   const nameRef = useRef<Input>(null)
@@ -211,20 +211,20 @@ const ModalPlan: FC<modalPlanProps> = (props) => {
         <Row gutter={12}>
           <Col span={12}>
             <div className="form-group">
-              <label>速度限制（Mbps，0 表示不限）</label>
-              <Input type="number" min={0} ref={speedLimitRef} defaultValue={(defaultPlan as any)?.speed_limit ?? 0} />
+              <label>速度限制（Mbps，留空表示不限）</label>
+              <Input type="number" min={0} ref={speedLimitRef} defaultValue={(defaultPlan as any)?.speed_limit ?? ''} />
             </div>
           </Col>
           <Col span={12}>
             <div className="form-group">
-              <label>设备数量限制（0 表示不限）</label>
-              <Input type="number" min={0} ref={deviceLimitRef} defaultValue={(defaultPlan as any)?.device_limit ?? 0} />
+              <label>设备数量限制（留空表示不限）</label>
+              <Input type="number" min={0} ref={deviceLimitRef} defaultValue={(defaultPlan as any)?.device_limit ?? ''} />
             </div>
           </Col>
           <Col span={12}>
             <div className="form-group">
-              <label>最大订阅人数限制（0 表示不限）</label>
-              <Input type="number" min={0} ref={capacityLimitRef} defaultValue={(defaultPlan as any)?.capacity_limit ?? 0} />
+              <label>最大订阅人数限制（留空表示不限）</label>
+              <Input type="number" min={0} ref={capacityLimitRef} defaultValue={(defaultPlan as any)?.capacity_limit ?? ''} />
             </div>
           </Col>
           <Col span={12}>
