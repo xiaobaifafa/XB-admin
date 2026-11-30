@@ -226,6 +226,12 @@ declare namespace API {
       content: string
       group_id: number
       transfer_enable: string
+      speed_limit?: number | string | null
+      device_limit?: number | string | null
+      capacity_limit?: number | string | null
+      reset_traffic_method?: number | null
+      tags?: string[]
+      force_update?: boolean
       month_price: string
       quarter_price: string
       half_year_price: string
