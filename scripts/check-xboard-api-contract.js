@@ -58,7 +58,7 @@ assert(userDrawer.includes('setBalance(Number(e.target.value).valueOf() * 100)')
 assert(userDrawer.includes('defaultValue={(commissionBalance / 100).toFixed(2)}'), 'Commission balance input must display cents as major units')
 assert(assignOrderModal.includes('if (submitting) return'), 'Manual order submit must guard against duplicate clicks')
 assert(assignOrderModal.includes('confirmLoading={submitting}'), 'Manual order modal must expose submission state')
-assert(assignOrderModal.includes('!Number.isInteger(totalAmount) || totalAmount < 0'), 'Manual order validation must reject negative or fractional minor units')
+assert(assignOrderModal.includes('!Number.isInteger(totalAmount) || (totalAmount as number) < 0'), 'Manual order validation must reject negative or fractional minor units')
 assert(assignOrderModal.includes('Math.round(Number(e.target.value) * 100)'), 'Manual order amount must round decimal currency to integer minor units')
 assert(assignOrderModal.includes('useState<number | undefined>(undefined)'), 'Manual order amount must require explicit input rather than defaulting to zero')
 
