@@ -25,10 +25,10 @@ const ModalPlan: FC<modalPlanProps> = (props) => {
   const [groupID, setGroupID] = useState<number | undefined>(undefined)
   const [forceUpdate, setForceUpdate] = useState(false)
   const [tagsText, setTagsText] = useState((defaultPlan as any)?.tags?.join(', ') || '')
+  const [resetTrafficMethod, setResetTrafficMethod] = useState<string>((defaultPlan as any)?.reset_traffic_method == null ? 'system' : String((defaultPlan as any).reset_traffic_method))
   const speedLimitRef = useRef<Input>(null)
   const deviceLimitRef = useRef<Input>(null)
   const capacityLimitRef = useRef<Input>(null)
-  const resetTrafficMethodRef = useRef<Input>(null)
 
   useEffect(() => {
     if (!visible) return
@@ -37,7 +37,7 @@ const ModalPlan: FC<modalPlanProps> = (props) => {
     if (speedLimitRef.current?.input) speedLimitRef.current.input.value = String((defaultPlan as any)?.speed_limit ?? 0)
     if (deviceLimitRef.current?.input) deviceLimitRef.current.input.value = String((defaultPlan as any)?.device_limit ?? 0)
     if (capacityLimitRef.current?.input) capacityLimitRef.current.input.value = String((defaultPlan as any)?.capacity_limit ?? 0)
-    if (resetTrafficMethodRef.current?.input) resetTrafficMethodRef.current.input.value = String((defaultPlan as any)?.reset_traffic_method ?? 0)
+    setResetTrafficMethod((defaultPlan as any)?.reset_traffic_method == null ? 'system' : String((defaultPlan as any).reset_traffic_method))
   }, [visible, defaultPlan?.id])
   const nameRef = useRef<Input>(null)
   const monthPriceRef = useRef<Input>(null)
@@ -72,7 +72,7 @@ const ModalPlan: FC<modalPlanProps> = (props) => {
       speed_limit: speedLimitRef.current?.input.value === '' ? null : Number(speedLimitRef.current?.input.value),
       device_limit: deviceLimitRef.current?.input.value === '' ? null : Number(deviceLimitRef.current?.input.value),
       capacity_limit: capacityLimitRef.current?.input.value === '' ? null : Number(capacityLimitRef.current?.input.value),
-      reset_traffic_method: resetTrafficMethodRef.current?.input.value === '' ? null : Number(resetTrafficMethodRef.current?.input.value),
+      reset_traffic_method: resetTrafficMethod === 'system' ? null : Number(resetTrafficMethod),
       tags: tagsText.split(',').map((tag) => tag.trim()).filter(Boolean),
       force_update: forceUpdate,
       month_price: monthPriceRef.current?.input.value,
@@ -229,8 +229,19 @@ const ModalPlan: FC<modalPlanProps> = (props) => {
           </Col>
           <Col span={12}>
             <div className="form-group">
-              <label>流量重置方式（0–4）</label>
-              <Input type="number" min={0} max={4} ref={resetTrafficMethodRef} defaultValue={(defaultPlan as any)?.reset_traffic_method ?? 0} />
+              <label>流量重置方式</label>
+              <Select
+                value={resetTrafficMethod}
+                onChange={setResetTrafficMethod}
+                options={[
+                  { value: 'system', label: '跟随系统设置' },
+                  { value: '0', label: '每月 1 日' },
+                  { value: '1', label: '按月重置' },
+                  { value: '2', label: '不重置' },
+                  { value: '3', label: '每年 1 月 1 日' },
+                  { value: '4', label: '按年重置' },
+                ]}
+              />
             </div>
           </Col>
         </Row>
