@@ -98,6 +98,6 @@ export const xbCouponShow = (id: number) => admin('coupon/show', { method: 'POST
 export const xbNoticeShow = (id: number) => admin('notice/show', { method: 'POST', ...json({ id }) })
 export const xbNoticeSort = (ids: number[]) => admin('notice/sort', { method: 'POST', ...json({ ids }) })
 export const xbOrderDetail = (params: { id: number }) => admin('order/detail', { method: 'POST', ...json(params) })
-export const xbUserDestroy = (id: number) => admin('user/destroy', { method: 'POST', ...json({ id }) })
-export const xbConfigTestSendMail = () => admin('config/testSendMail', { method: 'POST', ...json({}) })
+export const xbUserDestroy = (params: { id: number }) => admin('user/destroy', { method: 'POST', ...json(params) })
+export const xbConfigTestSendMail = (params: Record<string, any> = {}) => admin('config/testSendMail', { method: 'POST', ...json(params) })
 export const xbInviteStats = (params: any = {}) => admin('user/inviteStats', { method: 'GET', params })
