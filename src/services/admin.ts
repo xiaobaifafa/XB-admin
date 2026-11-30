@@ -574,9 +574,12 @@ export async function userGenerate(
 }
 
 export async function userBatchBan(body: API.Admin.UserBatchBanParams, options?: Record<string, any>) {
+  if (!Array.isArray(body.filter) || body.filter.length === 0) {
+    throw new Error('请先设置非空筛选条件，避免误封全部用户')
+  }
   return adminRequest<API.Admin.UserBatchBanResult>('/user/ban', {
     method: 'POST', headers: { 'Content-Type': apiContentType },
-    data: { ...(body as any), filter: toXBFilters((body as any).filter) }, ...(options || {}),
+    data: { ...(body as any), scope: 'filtered', filter: toXBFilters((body as any).filter) }, ...(options || {}),
   })
 }
 
