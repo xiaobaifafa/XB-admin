@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link, history, useModel, useIntl } from 'umi'
 import { user } from '@/services'
 import { loginPath } from '@/default'
-import { Dropdown, Menu } from 'antd'
+import { Dropdown, Menu, message } from 'antd'
 
 const DropDownUser: FC = () => {
   const [visible, setVisible] = useState(false)
@@ -18,9 +18,14 @@ const DropDownUser: FC = () => {
     e: React.MouseEvent,
   ) => {
     e.preventDefault()
-    await user.logout()
-    setInitialState((s) => ({ ...s, currentUser: undefined }))
-    history.replace(loginPath)
+    try {
+      await user.logout()
+    } catch {
+      message.warning('服务端撤销 Token 失败，已清除本地登录状态')
+    } finally {
+      setInitialState((s) => ({ ...s, currentUser: undefined }))
+      history.replace(loginPath)
+    }
   }
 
   const menu = () => (
