@@ -13,7 +13,7 @@ import {
   xbPluginSaveConfig, xbPluginUpload, xbTrafficLogs, xbTrafficStats, xbTrafficResetUser,
   xbSystemStatus, xbQueueStats, xbQueueWorkload, xbFailedJobs, xbAuditLogs,
   xbMailTemplates, xbMailTemplate, xbMailTemplateSave, xbMailTemplateReset, xbMailTemplateTest,
-  xbThemes, xbThemeConfig, xbThemeSaveConfig, xbThemeDelete, xbThemeUpload, xbInviteStats,
+  xbThemes, xbThemeConfig, xbThemeSaveConfig, xbThemeDelete, xbThemeUpload,
   xbNodesRaw, xbNodeBatchDelete, xbNodeBatchUpdate, xbNodeBatchResetTraffic, xbNodeGenerateEchKey,
   xbStatSummary, xbTrafficRank, xbServerYesterdayRank, xbStatRecords, xbUserTrafficStats,
 } from '@/services/xboard'
@@ -357,46 +357,12 @@ const NodeOperationsTab: React.FC = () => {
   </Card>
 }
 
-const InviteStatsTab: React.FC = () => {
-  const [rows, setRows] = useState<any[]>([])
-  const [meta, setMeta] = useState<any>()
-  const [loading, setLoading] = useState(false)
-  const [keyword, setKeyword] = useState('')
-  const refresh = async () => {
-    setLoading(true)
-    try {
-      const result: any = await xbInviteStats()
-      setRows(result?.data || [])
-      setMeta(result?.meta)
-    } catch (error: any) {
-      message.error(error?.message || '邀请统计加载失败')
-    } finally {
-      setLoading(false)
-    }
-  }
-  useEffect(() => { refresh() }, [])
-  const filtered = rows.filter((row) =>
-    !keyword || String(row.inviter_id).includes(keyword) || String(row.inviter_email).toLowerCase().includes(keyword.toLowerCase()))
-  return <Card title="邀请记录统计" extra={<Space><Input placeholder="搜索邀请人 ID / 邮箱" value={keyword} onChange={e => setKeyword(e.target.value)} allowClear /><Button icon={<ReloadOutlined />} onClick={refresh}>重新统计</Button></Space>}>
-    {meta && <Alert style={{ marginBottom: 12 }} type={meta.complete ? 'success' : 'warning'} showIcon message={meta.complete ? `已统计全部 ${meta.total_users} 个用户` : `当前仅读取 ${meta.users_loaded} / ${meta.total_users} 个用户，数据可能不完整`} description="邀请人数按用户 invite_user_id 归属统计；付费人数按该用户至少存在一笔非待支付、非已取消订单统计。" />}
-    <Table rowKey="inviter_id" loading={loading} dataSource={filtered} pagination={{ pageSize: 20 }} scroll={{ x: true }} columns={[
-      { title: '邀请人 ID', dataIndex: 'inviter_id' },
-      { title: '邀请人邮箱', dataIndex: 'inviter_email' },
-      { title: '邀请用户数', dataIndex: 'invite_count', sorter: (a: any, b: any) => a.invite_count - b.invite_count },
-      { title: '付费用户数', dataIndex: 'paid_count', sorter: (a: any, b: any) => a.paid_count - b.paid_count },
-      { title: '未付费用户数', dataIndex: 'unpaid_count' },
-      { title: '付费转化率', dataIndex: 'paid_rate', render: (v: any) => `${v}%` },
-    ]} />
-  </Card>
-}
-
 const XBoardAdminPage: React.FC = () => (
   <div className="p-0 p-lg-4">
     <Alert type="info" showIcon message="XBoard 原生功能扩展" description="以下页面直接调用当前 Newxb 后端 AdminRoute 中的 XBoard 专属接口。复杂配置采用 JSON 编辑方式，保留后端字段，不会擅自简化配置结构。" style={{marginBottom:16}} />
     <Tabs defaultActiveKey="machines" destroyInactiveTabPane>
       <Tabs.TabPane tab="统计中心" key="statistics"><StatisticsTab /></Tabs.TabPane>
       <Tabs.TabPane tab="节点批量维护" key="node-ops"><NodeOperationsTab /></Tabs.TabPane>
-      <Tabs.TabPane tab="邀请统计" key="invites"><InviteStatsTab /></Tabs.TabPane>
       <Tabs.TabPane tab="机器管理" key="machines"><MachineTab /></Tabs.TabPane>
       <Tabs.TabPane tab="路由规则" key="routes"><JsonTable title="服务器路由规则" load={xbRoutes} save={xbRouteSave} remove={r=>xbRouteDrop(r.id)} columns={['id','remarks','action','action_value','match']} createValue={{remarks:'',match:[],action:'proxy',action_value:''}} /></Tabs.TabPane>
       <Tabs.TabPane tab="礼品卡" key="gift"><GiftTab /></Tabs.TabPane>
