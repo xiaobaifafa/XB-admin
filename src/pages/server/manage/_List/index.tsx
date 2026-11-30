@@ -296,7 +296,7 @@ const List: FC<listProps> = (props) => {
           onFilter={(value, record) =>
             record.name.indexOf(value as string) === 0 ||
             record.host.indexOf(value as string) === 0 ||
-            record.port.toString().indexOf(value as string) === 0
+            String(record.port ?? '').indexOf(value as string) === 0
           }
           render={(title: string, record: API.Admin.NodeItem) => {
             return (
@@ -313,7 +313,8 @@ const List: FC<listProps> = (props) => {
           title={intl.formatMessage({ id: 'module.server.manage.list.columnress' })}
           dataIndex={['host', 'port']}
           render={(text, record: API.Admin.NodeItem) => {
-            return <>{record.port > 0 ? `${record.host}:${record.port}` : `${record.host}`}</>
+            const port = record.port === null || record.port === undefined ? '' : String(record.port).trim()
+            return <>{port && port !== '0' ? `${record.host}:${port}` : `${record.host}`}</>
           }}
         />
         <Column
