@@ -3,7 +3,8 @@ import { Table, Divider, Switch, Tooltip, message, Space } from 'antd'
 import { useIntl, Link } from 'umi'
 import React, { useState } from 'react'
 import { QuestionCircleOutlined } from '@ant-design/icons'
-import { paymentDrop, paymentSave } from '@/services'
+import { paymentDrop } from '@/services'
+import { xbPaymentShow } from '@/services/xboard'
 import ModalEdit from '../_Modal/edit'
 
 const { Column } = Table
@@ -34,8 +35,9 @@ const List: FC<listProps> = (props) => {
     onEditSuccess()
   }
 
-  const enableChangeHandler = async (checked: boolean, id: number) => {
-    await paymentSave({ id, enable: checked ? 1 : 0 })
+  const enableChangeHandler = async (_checked: boolean, id: number) => {
+    const result = await xbPaymentShow(id)
+    if (result !== undefined) onEditSuccess()
   }
 
   const dropHandler = async (id: number) => {
