@@ -24,11 +24,19 @@ const toXBNode = (body: Record<string, any>, type: string) => {
     protocol.cipher = body.cipher ?? protocol.cipher
   }
   if (type === 'trojan') {
-    protocol.network = body.network || protocol.network || 'tcp'
-    protocol.server_name = body.server_name ?? protocol.server_name ?? protocol.tls_settings?.server_name
-    protocol.allow_insecure = body.allow_insecure === undefined
-      ? (protocol.allow_insecure ?? protocol.tls_settings?.allow_insecure ?? false)
+    const existingTlsSettings = protocol.tls_settings || {}
+    const allowInsecure = body.allow_insecure === undefined
+      ? (protocol.allow_insecure ?? existingTlsSettings.allow_insecure ?? false)
       : Boolean(body.allow_insecure)
+    const serverName = body.server_name ?? protocol.server_name ?? existingTlsSettings.server_name
+    protocol.network = body.network || protocol.network || 'tcp'
+    protocol.server_name = serverName
+    protocol.allow_insecure = allowInsecure
+    protocol.tls_settings = {
+      ...existingTlsSettings,
+      server_name: serverName,
+      allow_insecure: allowInsecure,
+    }
   }
   if (type === 'v2ray') {
     const existingTlsSettings = protocol.tls_settings || {}
