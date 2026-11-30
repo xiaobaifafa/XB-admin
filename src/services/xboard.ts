@@ -15,6 +15,7 @@ export const xbMachineInstall = (id: number) => admin('server/machine/installCom
 export const xbMachineNodes = (machine_id: number) => admin('server/machine/nodes', { method: 'GET', params: { machine_id } })
 export const xbMachineHistory = (machine_id: number) => admin('server/machine/history', { method: 'GET', params: { machine_id, range_hours: 24 } })
 
+export const xbNodesRaw = () => admin('server/manage/getNodes', { method: 'GET' })
 export const xbNodeSaveRaw = (body: any) => {
   const data: any = { ...body }
   data.type = data.type === 'v2ray' ? 'vmess' : data.type
