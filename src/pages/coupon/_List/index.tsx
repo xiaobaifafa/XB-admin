@@ -1,10 +1,11 @@
 import type { FC } from 'react'
 import type { TablePaginationConfig } from 'antd/lib/table/interface'
-import { Table, Tag, Divider, message } from 'antd'
+import { Table, Tag, Divider, message, Switch } from 'antd'
 import { useIntl, Link } from 'umi'
 import { useState } from 'react'
 import moment from 'moment'
 import { couponDrop } from '@/services'
+import { xbCouponShow } from '@/services/xboard'
 import ModalCoupon from '../_Modal'
 
 const { Column } = Table
@@ -100,6 +101,17 @@ const List: FC<listProps> = (props) => {
               ? intl.formatMessage({ id: 'module.coupon.list.column.limit_use.infinite' })
               : limitUse
           }}
+        />
+        <Column
+          title="启用"
+          dataIndex="show"
+          key="show"
+          render={(show: number, record: API.Admin.CouponItem) => (
+            <Switch checked={Boolean(show)} size="small" onChange={async () => {
+              try { await xbCouponShow(record.id); message.success('优惠券状态已更新'); onEditSuccess() }
+              catch (error: any) { message.error(error?.message || '更新失败') }
+            }} />
+          )}
         />
         <Column
           title={intl.formatMessage({ id: 'module.coupon.list.column.valid_period' })}
