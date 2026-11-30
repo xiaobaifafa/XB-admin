@@ -87,6 +87,12 @@ declare namespace API {
       data: {
         site: {
           app_description?: string
+        logo?: string
+        force_https?: number
+        try_out_enable?: number
+        currency?: string
+        currency_symbol?: string
+        ticket_must_wait_reply?: boolean
           app_name: string
           app_url?: string
           email_gmail_limit_enable: number
@@ -113,6 +119,10 @@ declare namespace API {
           commission_withdraw_limit: number
           commission_withdraw_method: string
           withdraw_close_enable: number
+        commission_distribution_enable?: number
+        commission_distribution_l1?: number
+        commission_distribution_l2?: number
+        commission_distribution_l3?: number
         }
         subscribe: {
           plan_change_enable: number
@@ -121,6 +131,11 @@ declare namespace API {
           new_order_event_id: number
           renew_order_event_id: number
           change_order_event_id: number
+          show_info_to_server_enable?: boolean
+          show_protocol_to_server_enable?: boolean
+          default_remind_expire?: boolean
+          default_remind_traffic?: boolean
+          subscribe_path?: string
         }
         frontend: {
           frontend_theme: string
@@ -135,6 +150,10 @@ declare namespace API {
         telegram: {
           telegram_bot_enable: number
           telegram_bot_token?: string
+        telegram_webhook_url?: string
+        telegram_discuss_id?: string
+        telegram_channel_id?: string
+        telegram_discuss_link?: string
         }
         app: {
           windows_version?: string
@@ -153,6 +172,31 @@ declare namespace API {
           email_from_address?: string
           remind_mail_enable: boolean
         }
+        safe?: {
+          email_verify?: boolean
+          safe_mode_enable?: boolean
+          secure_path?: string
+          email_whitelist_enable?: boolean
+          email_whitelist_suffix?: string[]
+          email_gmail_limit_enable?: boolean
+          captcha_enable?: boolean
+          captcha_type?: string
+          recaptcha_key?: string
+          recaptcha_site_key?: string
+          recaptcha_v3_secret_key?: string
+          recaptcha_v3_site_key?: string
+          recaptcha_v3_score_threshold?: number
+          turnstile_secret_key?: string
+          turnstile_site_key?: string
+          register_limit_by_ip_enable?: boolean
+          register_limit_count?: number
+          register_limit_expire?: number
+          password_limit_enable?: boolean
+          password_limit_count?: number
+          password_limit_expire?: number
+          recaptcha_enable?: boolean
+        }
+        subscribe_template?: Record<string, string>
         server: {
           server_token?: string
           server_pull_interval: number
