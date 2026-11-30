@@ -25,11 +25,11 @@ const DrawerShadowsocks: FC<drawerShadowsocksProps> = (props) => {
   const [groupIds, setGroupIds] = useState<number[]>([])
   const [cipher, setCipher] = useState('chacha20-ietf-poly1305')
   const [parentID, setParentID] = useState<number>(0)
-  const nameRef = useRef<Input>(null)
-  const rateRef = useRef<Input>(null)
-  const hostRef = useRef<Input>(null)
-  const portRef = useRef<Input>(null)
-  const serverPortRef = useRef<Input>(null)
+  const nameRef = useRef<any>(null)
+  const rateRef = useRef<any>(null)
+  const hostRef = useRef<any>(null)
+  const portRef = useRef<any>(null)
+  const serverPortRef = useRef<any>(null)
   const [destroy, setDestroy] = useState(false)
 
   useEffect(() => {
