@@ -137,21 +137,24 @@ const UserPage: FC = () => {
               title: intl.formatMessage({ id: 'module.user.action.batch_ban.confirm.title' }),
               icon: <ExclamationCircleOutlined />,
               content: intl.formatMessage({ id: 'module.user.action.batch_ban.confirm.content' }),
-              onOk() {
-                if (filter) {
-                  const userBatchBanResult = userBatchBan({ filter })
-                  if (userBatchBanResult === undefined) {
-                    return
-                  }
+              onOk: async () => {
+                if (!filter || filter.length === 0) {
+                  message.error('请先设置非空筛选条件')
+                  return
+                }
+                try {
+                  await userBatchBan({ filter })
                   message.success(
                     intl.formatMessage({ id: 'module.user.action.batch_ban.message.success' }),
                   )
                   setListUpdateStatus(true)
+                } catch (error: any) {
+                  message.error(error?.message || '批量封禁失败')
                 }
               },
             })
           }}
-          disabled={filter === undefined}
+          disabled={!filter || filter.length === 0}
         >
           <Space>
             <StopOutlined style={{ verticalAlign: '0.05rem' }} />
