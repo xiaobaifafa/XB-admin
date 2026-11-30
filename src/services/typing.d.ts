@@ -173,6 +173,9 @@ declare namespace API {
       month_price: number | null
       name: string
       renew: number
+      sell?: number
+      active_users_count?: number
+      users_count?: number
       show: number
       sort: number
       transfer_enable: number
@@ -194,6 +197,7 @@ declare namespace API {
       id: number
       show?: number
       renew?: number
+      sell?: number
     }
 
     interface PlanUpdateResult {
