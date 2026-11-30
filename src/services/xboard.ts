@@ -92,4 +92,11 @@ export const xbServerYesterdayRank = () => admin('stat/getServerYesterdayRank', 
 export const xbStatRecords = (params: any = {}) => admin('stat/getStatRecord', { method: 'GET', params })
 export const xbUserTrafficStats = (params: any = {}) => admin('stat/getStatUser', { method: 'GET', params })
 
+export const xbPaymentShow = (id: number) => admin('payment/show', { method: 'POST', ...json({ id }) })
+export const xbPaymentSort = (ids: number[]) => admin('payment/sort', { method: 'POST', ...json({ ids }) })
+export const xbCouponShow = (id: number) => admin('coupon/show', { method: 'POST', ...json({ id }) })
+export const xbNoticeShow = (id: number) => admin('notice/show', { method: 'POST', ...json({ id }) })
+export const xbNoticeSort = (ids: number[]) => admin('notice/sort', { method: 'POST', ...json({ ids }) })
+export const xbOrderDetail = (params: { id: number }) => admin('order/detail', { method: 'POST', ...json(params) })
+export const xbUserDestroy = (id: number) => admin('user/destroy', { method: 'POST', ...json({ id }) })
 export const xbInviteStats = (params: any = {}) => admin('user/inviteStats', { method: 'GET', params })
