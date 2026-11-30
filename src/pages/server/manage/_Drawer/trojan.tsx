@@ -42,6 +42,8 @@ const DrawerTrojan: FC<drawerTrojanProps> = (props) => {
     if (node?.group_id !== undefined) {
       setGroupIds(node?.group_id)
     }
+    setAllowInsecure(Number(node?.allow_insecure ?? 0))
+    setParentID(node?.parent_id ?? 0)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -56,6 +58,7 @@ const DrawerTrojan: FC<drawerTrojanProps> = (props) => {
 
   const submitHandler = async () => {
     const saveParams = {
+      ...(node || {}),
       id: node?.id,
       name: nameRef.current?.input.value,
       rate: rateRef.current?.input.value,
