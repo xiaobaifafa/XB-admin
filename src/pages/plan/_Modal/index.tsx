@@ -223,7 +223,7 @@ const ModalPlan: FC<modalPlanProps> = (props) => {
           </Col>
           <Col span={12}>
             <div className="form-group">
-              <label>容量限制（0 表示不限）</label>
+              <label>最大订阅人数限制（0 表示不限）</label>
               <Input type="number" min={0} ref={capacityLimitRef} defaultValue={(defaultPlan as any)?.capacity_limit ?? 0} />
             </div>
           </Col>
