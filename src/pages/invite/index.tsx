@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { Alert, Button, Card, Input, Table, Space, message } from 'antd'
 import { ReloadOutlined } from '@ant-design/icons'
 import { xbInviteStats } from '@/services/xboard'
