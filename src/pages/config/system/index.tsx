@@ -4,7 +4,7 @@ import { Tabs, message, Spin } from 'antd'
 import { useEffect, useState } from 'react'
 import FormSite from './_Form/site'
 import type { formSiteProps } from './_Form/site'
-import { configs, configSave, plans, emailTemplates, themeTemplates } from '@/services'
+import { configs, configSave, plans, themeTemplates } from '@/services'
 import { useIntl } from 'umi'
 import FormSubscribe from './_Form/subscribe'
 import type { formSubscribeProps } from './_Form/subscribe'
@@ -52,11 +52,6 @@ const ConfigSystemPage: FC = () => {
 
       const themeTemplatesResult = await themeTemplates()
       if (themeTemplatesResult === undefined) {
-        return
-      }
-
-      const emailTemplatesResult = await emailTemplates()
-      if (emailTemplatesResult === undefined) {
         return
       }
 
@@ -109,35 +104,33 @@ const ConfigSystemPage: FC = () => {
 
       setFrontendProps({
         themeTemplates: themeTemplatesResult.data,
+        frontendTheme: configsResult.data.frontend.frontend_theme,
         frontendAdminPath: configsResult.data.frontend.frontend_admin_path,
         frontendThemeSidebar: configsResult.data.frontend.frontend_theme_sidebar === 'light',
         frontendThemeHeader: configsResult.data.frontend.frontend_theme_header === 'light',
         frontendThemeColor: configsResult.data.frontend.frontend_theme_color,
         frontendBackgroundUrl: configsResult.data.frontend.frontend_background_url,
-        frontendCustomerServiceMethod: configsResult.data.frontend.frontend_customer_service_method,
-        frontendCustomerServiceID: configsResult.data.frontend
-          .frontend_customer_service_id as string,
         onChange: saveHandler,
       })
 
       setServerProps({
         serverToken: configsResult.data.server.server_token as string,
-        serverLicense: configsResult.data.server.server_license as string,
-        serverLogEnable: Boolean(configsResult.data.server.server_log_enable).valueOf(),
-        serverV2rayDomain: configsResult.data.server.server_v2ray_domain as string,
-        serverV2rayProtocol: configsResult.data.server.server_v2ray_protocol as string,
+        serverPullInterval: Number(configsResult.data.server.server_pull_interval ?? 60),
+        serverPushInterval: Number(configsResult.data.server.server_push_interval ?? 60),
+        deviceLimitMode: Number(configsResult.data.server.device_limit_mode ?? 0),
+        serverWsEnable: Boolean(configsResult.data.server.server_ws_enable),
+        serverWsUrl: configsResult.data.server.server_ws_url as string,
         onChange: saveHandler,
       })
 
       setEmailProps({
-        emailTemplates: emailTemplatesResult.data,
-        emailTemplate: configsResult.data.email.email_template,
         emailHost: configsResult.data.email.email_host as string,
         emailPort: String(configsResult.data.email.email_port as number).valueOf(),
         emailUsername: configsResult.data.email.email_username as string,
         emailPassword: configsResult.data.email.email_password as string,
         emailEncryption: configsResult.data.email.email_encryption as string,
         emailFromAddress: configsResult.data.email.email_from_address as string,
+        remindMailEnable: Boolean(configsResult.data.email.remind_mail_enable),
         onChange: saveHandler,
       })
 

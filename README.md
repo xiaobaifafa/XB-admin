@@ -34,3 +34,38 @@ Use Yarn to install dependencies and commit the generated `yarn.lock` file. The 
 ## License
 
 This repository currently does not include a `LICENSE` file. Do not assume that public availability grants permission to redistribute, relicense, or use the code commercially. Confirm the rights and license terms with the original copyright holder before redistribution or commercial deployment.
+
+
+## XBoard compatibility
+
+This React admin is adapted for the current XBoard (XB) backend. The admin API prefix is read
+from `window.settings.secure_path`, and administration requests use
+`/api/v2/{secure_path}/...`. Login uses XBoard's V1 passport endpoint and stores its
+returned Bearer token in the current browser session.
+
+### Build and deploy into XBoard
+
+1. Install dependencies and run `npm run build`.
+2. The post-build step copies `env.example.js` to `dist/env.js` and generates
+   `dist/manifest.json` in the format consumed by the current XBoard
+   `resources/views/admin.blade.php`.
+3. Copy the contents of `dist/` into XBoard's `public/assets/admin/` directory.
+4. Open the configured XBoard admin URL. The existing Blade view reads the manifest and
+   loads the React bundles from `/assets/admin/`.
+
+The production public path is fixed to `/assets/admin/` so lazy-loaded chunks and static
+assets resolve correctly. Keep the generated `dist/assets/` directory; it may contain
+required static assets.
+
+### Compatibility scope and limitations
+
+The adapter translates the shared administration workflows and legacy request/response
+formats for plans, nodes, user filters, order statistics, tickets, and knowledge-base
+details. The node editor in this React project exposes Shadowsocks, VMess, and Trojan only;
+XBoard protocols not represented by those editors (including VLESS, Hysteria, TUIC, AnyTLS,
+Mieru, SOCKS, and Naive) are not editable from this UI. XBoard-only modules such as machines,
+plugins, gift cards, audit logs, and traffic-reset management are not added by this layer.
+
+XBoard's current V1 routes do not expose a matching logout endpoint. The logout action
+therefore clears the Bearer token from this browser session; it does not revoke the token
+server-side.

@@ -122,6 +122,7 @@ declare namespace API {
           change_order_event_id: number
         }
         frontend: {
+          frontend_theme: string
           frontend_theme_sidebar: string
           frontend_theme_header: string
           frontend_theme_color: string
@@ -143,20 +144,21 @@ declare namespace API {
           android_download_url?: string
         }
         email: {
-          email_template: string
           email_host?: string
           email_port?: number
           email_username?: string
           email_password?: string
           email_encryption?: string
           email_from_address?: string
+          remind_mail_enable: boolean
         }
         server: {
           server_token?: string
-          server_license?: string
-          server_log_enable: number
-          server_v2ray_domain?: string
-          server_v2ray_protocol?: string
+          server_pull_interval: number
+          server_push_interval: number
+          device_limit_mode: number
+          server_ws_enable: boolean
+          server_ws_url?: string
         }
       }
     }

@@ -1,34 +1,32 @@
 import type { FC } from 'react'
 import { useIntl } from 'umi'
+import { Switch } from 'antd'
+import { useRef, useState } from 'react'
 import { useDebounceFn } from 'ahooks'
-import { useRef } from 'react'
 
 export interface formEmailProps {
-  emailTemplates: string[]
-  emailTemplate: string
   emailHost: string
   emailPort: string
   emailUsername: string
   emailPassword: string
   emailEncryption: string
   emailFromAddress: string
+  remindMailEnable: boolean
   onChange: (data: Record<string, any>) => void
 }
 
 const FormEmail: FC<Partial<formEmailProps>> = (props) => {
   const {
-    emailTemplates,
-    emailTemplate,
-    emailHost,
-    emailPort,
-    emailUsername,
-    emailPassword,
-    emailEncryption,
-    emailFromAddress,
+    emailHost = '',
+    emailPort = '',
+    emailUsername = '',
+    emailPassword = '',
+    emailEncryption = '',
+    emailFromAddress = '',
+    remindMailEnable = false,
     onChange,
   } = props
-
-  const emailTemplateRef = useRef<HTMLSelectElement>(null)
+  const [remindEnabled, setRemindEnabled] = useState(Boolean(remindMailEnable))
   const emailHostRef = useRef<HTMLInputElement>(null)
   const emailPortRef = useRef<HTMLInputElement>(null)
   const emailUsernameRef = useRef<HTMLInputElement>(null)
@@ -36,201 +34,58 @@ const FormEmail: FC<Partial<formEmailProps>> = (props) => {
   const emailEncryptionRef = useRef<HTMLInputElement>(null)
   const emailFromAddressRef = useRef<HTMLInputElement>(null)
 
+  const { run } = useDebounceFn((nextRemindEnabled?: boolean) => {
+    onChange?.({
+      email_host: emailHostRef.current?.value ?? emailHost,
+      email_port: Number(emailPortRef.current?.value ?? emailPort),
+      email_username: emailUsernameRef.current?.value ?? emailUsername,
+      email_password: emailPasswordRef.current?.value ?? emailPassword,
+      email_encryption: emailEncryptionRef.current?.value ?? emailEncryption,
+      email_from_address: emailFromAddressRef.current?.value ?? emailFromAddress,
+      remind_mail_enable: nextRemindEnabled ?? remindEnabled,
+    })
+  }, { wait: 800 })
+
   const intl = useIntl()
-
-  const { run } = useDebounceFn(
-    () => {
-      const data: Record<string, any> = {
-        email_template: emailEncryptionRef.current?.value,
-        email_host: emailHostRef.current?.value,
-        email_port: Number(emailPortRef.current?.value).valueOf(),
-        email_username: emailUsernameRef.current?.value,
-        email_password: emailPasswordRef.current?.value,
-        email_encryption: emailEncryptionRef.current?.value,
-        email_from_address: emailFromAddressRef.current?.value,
-      }
-      onChange?.(data)
-    },
-    { wait: 1000 },
-  )
-
-  const changeHandler = run
-
   return (
     <>
       <div className="block-content">
         <div className="row">
           <div className="col-lg-12">
             <div className="alert alert-warning" role="alert">
-              <p className="mb-0">
-                {intl.formatMessage({ id: 'module.config.system.email.warning' })}
-              </p>
+              <p className="mb-0">{intl.formatMessage({ id: 'module.config.system.email.warning' })}</p>
             </div>
           </div>
         </div>
       </div>
-
       <div>
         <div className="row p-4 border-bottom">
-          <div className="col-lg-6">
-            <div className="font-weight-bold my-1">
-              {intl.formatMessage({ id: 'module.config.system.email.email_host' })}
-            </div>
-            <div className="font-size-sm my-1">
-              {intl.formatMessage({ id: 'module.config.system.email.email_host.tip' })}
-            </div>
-          </div>
-          <div className="col-lg-6 text-right">
-            <input
-              type="text"
-              className="form-control"
-              placeholder={intl.formatMessage({
-                id: 'module.config.system.email.email_host.placeholder',
-              })}
-              defaultValue={emailHost}
-              ref={emailHostRef}
-              onChange={changeHandler}
-            />
-          </div>
+          <div className="col-lg-6"><div className="font-weight-bold my-1">SMTP 主机</div></div>
+          <div className="col-lg-6 text-right"><input type="text" className="form-control" defaultValue={emailHost} ref={emailHostRef} onChange={() => run()} /></div>
         </div>
         <div className="row p-4 border-bottom">
-          <div className="col-lg-6">
-            <div className="font-weight-bold my-1">
-              {intl.formatMessage({ id: 'module.config.system.email.email_port' })}
-            </div>
-            <div className="font-size-sm my-1">
-              {intl.formatMessage({ id: 'module.config.system.email.email_port.tip' })}
-            </div>
-          </div>
-          <div className="col-lg-6 text-right">
-            <input
-              type="text"
-              className="form-control"
-              placeholder={intl.formatMessage({
-                id: 'module.config.system.email.email_port.placeholder',
-              })}
-              defaultValue={emailPort}
-              ref={emailPortRef}
-              onChange={changeHandler}
-            />
-          </div>
+          <div className="col-lg-6"><div className="font-weight-bold my-1">SMTP 端口</div></div>
+          <div className="col-lg-6 text-right"><input type="number" className="form-control" defaultValue={emailPort} ref={emailPortRef} onChange={() => run()} /></div>
         </div>
         <div className="row p-4 border-bottom">
-          <div className="col-lg-6">
-            <div className="font-weight-bold my-1">
-              {intl.formatMessage({ id: 'module.config.system.email.email_encryption' })}
-            </div>
-            <div className="font-size-sm my-1">
-              {intl.formatMessage({ id: 'module.config.system.email.email_encryption.tip' })}
-            </div>
-          </div>
-          <div className="col-lg-6 text-right">
-            <input
-              type="text"
-              className="form-control"
-              placeholder={intl.formatMessage({
-                id: 'module.config.system.email.email_encryption.placeholder',
-              })}
-              defaultValue={emailEncryption}
-              ref={emailEncryptionRef}
-              onChange={changeHandler}
-            />
-          </div>
+          <div className="col-lg-6"><div className="font-weight-bold my-1">加密方式</div></div>
+          <div className="col-lg-6 text-right"><input type="text" className="form-control" placeholder="ssl / tls / 空" defaultValue={emailEncryption} ref={emailEncryptionRef} onChange={() => run()} /></div>
         </div>
         <div className="row p-4 border-bottom">
-          <div className="col-lg-6">
-            <div className="font-weight-bold my-1">
-              {intl.formatMessage({ id: 'module.config.system.email.email_username' })}
-            </div>
-            <div className="font-size-sm my-1">
-              {intl.formatMessage({ id: 'module.config.system.email.email_username.tip' })}
-            </div>
-          </div>
-          <div className="col-lg-6 text-right">
-            <input
-              type="text"
-              className="form-control"
-              placeholder={intl.formatMessage({
-                id: 'module.config.system.email.email_username.placeholder',
-              })}
-              defaultValue={emailUsername}
-              ref={emailUsernameRef}
-              onChange={changeHandler}
-            />
-          </div>
+          <div className="col-lg-6"><div className="font-weight-bold my-1">SMTP 用户名</div></div>
+          <div className="col-lg-6 text-right"><input type="text" className="form-control" defaultValue={emailUsername} ref={emailUsernameRef} onChange={() => run()} /></div>
         </div>
         <div className="row p-4 border-bottom">
-          <div className="col-lg-6">
-            <div className="font-weight-bold my-1">
-              {intl.formatMessage({ id: 'module.config.system.email.email_password' })}
-            </div>
-            <div className="font-size-sm my-1">
-              {intl.formatMessage({ id: 'module.config.system.email.email_password.tip' })}
-            </div>
-          </div>
-          <div className="col-lg-6 text-right">
-            <input
-              type="text"
-              className="form-control"
-              placeholder={intl.formatMessage({
-                id: 'module.config.system.email.email_password.placeholder',
-              })}
-              defaultValue={emailPassword}
-              ref={emailPasswordRef}
-              onChange={changeHandler}
-            />
-          </div>
+          <div className="col-lg-6"><div className="font-weight-bold my-1">SMTP 密码</div></div>
+          <div className="col-lg-6 text-right"><input type="password" className="form-control" defaultValue={emailPassword} ref={emailPasswordRef} onChange={() => run()} /></div>
         </div>
         <div className="row p-4 border-bottom">
-          <div className="col-lg-6">
-            <div className="font-weight-bold my-1">
-              {intl.formatMessage({ id: 'module.config.system.email.email_from_address' })}
-            </div>
-            <div className="font-size-sm my-1">
-              {intl.formatMessage({ id: 'module.config.system.email.email_from_address.tip' })}
-            </div>
-          </div>
-          <div className="col-lg-6 text-right">
-            <input
-              type="text"
-              className="form-control"
-              placeholder={intl.formatMessage({
-                id: 'module.config.system.email.email_from_address.placeholder',
-              })}
-              defaultValue={emailFromAddress}
-              ref={emailFromAddressRef}
-              onChange={changeHandler}
-            />
-          </div>
+          <div className="col-lg-6"><div className="font-weight-bold my-1">发件人地址</div></div>
+          <div className="col-lg-6 text-right"><input type="email" className="form-control" defaultValue={emailFromAddress} ref={emailFromAddressRef} onChange={() => run()} /></div>
         </div>
         <div className="row p-4 border-bottom">
-          <div className="col-lg-6">
-            <div className="font-weight-bold my-1">
-              {intl.formatMessage({ id: 'module.config.system.email.email_template' })}
-            </div>
-            <div className="font-size-sm my-1">
-              {intl.formatMessage({ id: 'module.config.system.email.email_template.tip' })}
-            </div>
-          </div>
-          <div className="col-lg-6 text-right">
-            <select
-              className="form-control"
-              defaultValue={emailTemplate}
-              placeholder={intl.formatMessage({
-                id: 'module.config.system.email.email_template.placeholder',
-              })}
-              ref={emailTemplateRef}
-              onChange={changeHandler}
-            >
-              {emailTemplates?.map((theme) => {
-                return (
-                  <option value={theme} key={theme}>
-                    {theme}
-                  </option>
-                )
-              })}
-            </select>
-          </div>
+          <div className="col-lg-6"><div className="font-weight-bold my-1">邮件提醒</div><div className="font-size-sm my-1">启用 XB 支持的邮件提醒配置</div></div>
+          <div className="col-lg-6 text-right"><Switch checked={remindEnabled} onChange={(checked) => { setRemindEnabled(checked); run(checked) }} /></div>
         </div>
       </div>
     </>

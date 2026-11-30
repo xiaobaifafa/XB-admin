@@ -10,7 +10,7 @@ const ServerRankChart: FC = () => {
   useEffect(() => {
     ;(async () => {
       const serverLastRankResult = await serverLastRank()
-      if (serverLastRank === undefined) {
+      if (!serverLastRankResult?.data) {
         return
       }
       setAdminSeverRank(serverLastRankResult.data)

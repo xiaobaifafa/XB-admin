@@ -2,7 +2,7 @@ import { history, getIntl, getLocale } from 'umi'
 import type { RequestConfig } from 'umi'
 import { notification } from 'antd'
 import { user } from '@/services'
-import { loginPath, isNoFetchUserPath, notFoundPath, apiHost } from '@/default'
+import { loginPath, isNoFetchUserPath, notFoundPath, apiHost, authStorageKey } from '@/default'
 
 const intl = getIntl()
 /**
@@ -38,6 +38,16 @@ export const request: RequestConfig = {
   charset: 'utf8',
   credentials: 'include',
   headers: { 'Content-Language': getLocale() },
+  requestInterceptors: [
+    (url, options) => {
+      const authData = window.sessionStorage.getItem(authStorageKey)
+      const headers = { ...(options.headers as Record<string, string>) }
+      if (authData && url.startsWith('/api/')) {
+        headers.Authorization = authData
+      }
+      return { url, options: { ...options, headers } }
+    },
+  ],
 
   errorHandler: async (error: any) => {
     const response = error?.response
@@ -48,6 +58,12 @@ export const request: RequestConfig = {
         description: intl.formatMessage({ id: 'common.message.request_network_error' }),
         message: intl.formatMessage({ id: 'common.message.reqeust_network_error.desc' }),
       })
+      return
+    }
+
+    if (response.status === 401) {
+      window.sessionStorage.removeItem(authStorageKey)
+      history.replace(loginPath)
       return
     }
 

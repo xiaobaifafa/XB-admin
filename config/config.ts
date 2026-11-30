@@ -5,6 +5,7 @@ const isProduction = process.env.NODE_ENV === 'production'
 console.log('isProduction:', isProduction)
 export default defineConfig({
   hash: false,
+  publicPath: isProduction ? '/assets/admin/' : '/',
   nodeModulesTransform: {
     type: 'none',
   },

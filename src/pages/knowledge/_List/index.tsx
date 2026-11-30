@@ -5,7 +5,7 @@ import { Table, Space, Divider, Switch, Menu, Dropdown, message } from 'antd'
 import { DragOutlined, FormOutlined, DeleteOutlined } from '@ant-design/icons'
 import { SortableContainer, SortableElement, SortableHandle } from 'react-sortable-hoc'
 import React, { useState } from 'react'
-import { knowledgeShow, knowledgeDrop } from '@/services'
+import { knowledgeShow, knowledgeDrop, knowledgeDetail } from '@/services'
 import DrawerKnowledge from '../_Drawer'
 import moment from 'moment'
 import { arrayMoveImmutable } from 'array-move'
@@ -28,6 +28,13 @@ const List: FC<listProps> = (props) => {
 
   const SortableItem = SortableElement((elementProps: any) => <tr {...elementProps} />)
   const SortableBody = SortableContainer((contaninerProps: any) => <tbody {...contaninerProps} />)
+
+  const editItemHandler = async (item: API.Admin.KnowledgeItem) => {
+    const detail = await knowledgeDetail({ id: item.id })
+    if (!detail?.data) return
+    setEditKnowledge(detail.data as unknown as API.Admin.KnowledgeItem)
+    setDrawerKnowledgeVisible(true)
+  }
 
   const dropItemHandler = async (id: number) => {
     const knowledgeDropResult = await knowledgeDrop({ id })
@@ -55,8 +62,7 @@ const List: FC<listProps> = (props) => {
                     to=""
                     onClick={(e: React.MouseEvent) => {
                       e.preventDefault()
-                      setEditKnowledge(dragHandleProps)
-                      setDrawerKnowledgeVisible(true)
+                      editItemHandler(dragHandleProps)
                     }}
                   >
                     <Space>
@@ -163,13 +169,8 @@ const List: FC<listProps> = (props) => {
         />
         <Column
           title={intl.formatMessage({ id: 'module.knowledge.list.column.title' })}
-          key="title"
-          dataIndex="title"
-        />
-        <Column
-          title={intl.formatMessage({ id: 'module.knowledge.list.column.category' })}
-          key="title"
-          dataIndex="title"
+          key="category"
+          dataIndex="category"
         />
         <Column
           title={intl.formatMessage({ id: 'module.knowledge.list.column.category' })}
