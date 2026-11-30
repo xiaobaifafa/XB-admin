@@ -37,5 +37,8 @@ assert(adminService.includes('body.filter.length === 0'), 'Bulk ban service must
 assert(adminService.includes("scope: 'filtered'"), 'Bulk ban service must explicitly send filtered scope')
 assert(userPage.includes('await userBatchBan({ filter })'), 'Bulk ban UI must await the backend response')
 assert(userPage.includes('filter.length === 0'), 'Bulk ban UI must reject empty filters')
+assert(adminService.includes("scope: filter === undefined ? 'all' : 'filtered'"), 'Bulk email/export must declare an explicit scope')
+assert(adminService.includes('筛选发送必须提供非空筛选条件'), 'Bulk email must reject empty filters')
+assert(adminService.includes('筛选导出必须提供非空筛选条件'), 'Bulk export must reject empty filters')
 
 console.log(`Verified ${Object.keys(contracts).length} XBoard admin API service contracts and the logout client route.`)
