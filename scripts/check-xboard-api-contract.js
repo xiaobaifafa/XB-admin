@@ -3,6 +3,8 @@ const assert = require('assert').strict
 
 const service = fs.readFileSync('src/services/xboard.ts', 'utf8')
 const userService = fs.readFileSync('src/services/user.ts', 'utf8')
+const adminService = fs.readFileSync('src/services/admin.ts', 'utf8')
+const userPage = fs.readFileSync('src/pages/user/index.tsx', 'utf8')
 const v2rayDrawer = fs.readFileSync('src/pages/server/manage/_Drawer/v2ray.tsx', 'utf8')
 const tlsDrawer = fs.readFileSync('src/pages/server/manage/_Drawer/tls.tsx', 'utf8')
 const networkDrawer = fs.readFileSync('src/pages/server/manage/_Drawer/network.tsx', 'utf8')
@@ -31,5 +33,9 @@ assert(networkDrawer.includes('setEditorValue(defaultSettings ? JSON.stringify(d
 assert(tlsDrawer.includes('setServerName(defaultSettings?.serverName ?? \'\')'), 'TLS editor must initialize the existing server name')
 assert(tlsDrawer.includes('setAllowInsecure(Number(defaultSettings?.allowInsecure ?? 0))'), 'TLS editor must initialize allow_insecure')
 assert(!xboardPage.includes('status:r.status'), 'Gift-card editor must not allow direct status rewrites')
+assert(adminService.includes('body.filter.length === 0'), 'Bulk ban service must reject empty filters')
+assert(adminService.includes("scope: 'filtered'"), 'Bulk ban service must explicitly send filtered scope')
+assert(userPage.includes('await userBatchBan({ filter })'), 'Bulk ban UI must await the backend response')
+assert(userPage.includes('filter.length === 0'), 'Bulk ban UI must reject empty filters')
 
 console.log(`Verified ${Object.keys(contracts).length} XBoard admin API service contracts and the logout client route.`)
