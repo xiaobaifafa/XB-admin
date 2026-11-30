@@ -11,11 +11,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Checkout Newxb API routes for contract verification
+        uses: actions/checkout@v4
+        with:
+          repository: xiaobaifafa/Newxb
+          ref: feature/admin-invite-statistics
+          path: Newxb
       - uses: actions/setup-node@v4
         with:
           node-version: 18
       - name: Install dependencies
         run: npm install --legacy-peer-deps --no-audit --no-fund
+      - name: Verify frontend/backend API contracts
+        run: node scripts/check-xboard-api-contract.js
       - name: Build and generate XBoard manifest
         run: npm run build
       - name: TypeScript type check
