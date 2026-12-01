@@ -16,7 +16,7 @@ export default defineConfig({
   extraBabelIncludes: [
     path.resolve(__dirname, '../node_modules/react-markdown-editor-lite'),
     path.resolve(__dirname, '../node_modules/@ant-design/plots'),
-    path.resolve(__dirname, '../node_modules/@ant-design/charts-util'),
+    path.resolve(__dirname, '../node_modules/@ant-design/plots/node_modules/@ant-design/charts-util'),
   ],
   fastRefresh: {},
   history: { type: 'hash' },
