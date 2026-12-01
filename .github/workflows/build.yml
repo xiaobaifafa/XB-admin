@@ -15,7 +15,7 @@ jobs:
         with:
           node-version: 18
       - name: Install dependencies
-        run: npm install --legacy-peer-deps --no-audit --no-fund
+        run: npm ci --legacy-peer-deps --no-audit --no-fund
       - name: Verify frontend/backend API contracts
         run: node scripts/check-xboard-api-contract.js
       - name: Build and generate XBoard manifest
