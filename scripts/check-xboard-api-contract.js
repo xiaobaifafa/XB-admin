@@ -18,7 +18,8 @@ const xboardPage = fs.readFileSync('src/pages/xboard/index.tsx', 'utf8')
 const configSystemPage = fs.readFileSync('src/pages/config/system/index.tsx', 'utf8')
 const packageJson = fs.readFileSync('package.json', 'utf8')
 const packageLock = fs.readFileSync('package-lock.json', 'utf8')
-assert(packageJson.includes('"@ant-design/charts": "^2.6.7"'), 'Charts must use the patched v2 dependency line without the vulnerable legacy map stack')
+assert(packageJson.includes('"@ant-design/plots": "^2.6.8"'), 'Dashboard charts must depend directly on plots instead of the full charts-and-graphs bundle')
+assert(!packageJson.includes('"@ant-design/charts"'), 'The full charts package must not be retained when only plot components are used')
 assert(packageJson.includes('"markdown-it": "^14.1.0"'), 'Markdown rendering must use the CommonJS-compatible markdown-it release supported by Webpack 4')
 assert(!packageLock.includes('maplibre-gl'), 'The vulnerable legacy MapLibre dependency must not remain in the production lockfile')
 const packageManifest = JSON.parse(packageJson)
@@ -44,9 +45,14 @@ assert(Object.entries(lockManifest.packages || {}).filter(([path]) => path.endsW
 const umiConfig = fs.readFileSync('config/config.ts', 'utf8')
 assert(umiConfig.includes("'markdown-it$': path.resolve(__dirname, '../node_modules/markdown-it/dist/index.cjs.js')"), 'Markdown parser must resolve to its CommonJS entry for Webpack 4')
 assert(umiConfig.includes("'linkify-it$': path.resolve(__dirname, '../node_modules/linkify-it/build/index.cjs.js')"), 'Linkify parser must resolve to its CommonJS entry for Webpack 4')
-for (const packagePath of ['@ant-design/graphs', '@antv/graphlib', '@antv/g6', '@antv/g6-extension-react', '@antv/layout']) {
+for (const packagePath of ['@ant-design/plots', '@ant-design/charts-util']) {
   assert(umiConfig.includes('../node_modules/' + packagePath), 'Umi must transpile modern syntax in ' + packagePath)
 }
+assert(!packageLock.includes('node_modules/@ant-design/graphs'), 'Unused relationship graph dependencies must not be bundled into the admin application')
+const orderChartSource = fs.readFileSync('src/pages/dashboard/_Overview/_OrderChart/index.tsx', 'utf8')
+const serverRankChartSource = fs.readFileSync('src/pages/dashboard/_ServerRank/_ServerRankChart/index.tsx', 'utf8')
+assert(orderChartSource.includes("from '@ant-design/plots'"), 'Order chart must import only the plot package')
+assert(serverRankChartSource.includes("from '@ant-design/plots'"), 'Server rank chart must import only the plot package')
 const contracts = JSON.parse(fs.readFileSync('contracts/xboard-admin-api.json', 'utf8'))
 
 for (const [fn, contract] of Object.entries(contracts)) {
