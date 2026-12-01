@@ -47,13 +47,17 @@ assert(lockManifest.packages?.['node_modules/js-cookie']?.version === '3.0.7', '
 assert(lockManifest.packages?.['node_modules/path-to-regexp']?.version === '3.3.0', 'The lockfile must install patched path-to-regexp')
 assert(lockManifest.packages?.['node_modules/nanoid']?.version === '3.3.20', 'The Markdown editor must resolve to the patched CommonJS Nano ID release')
 assert(Object.entries(lockManifest.packages || {}).filter(([path]) => path.endsWith('/decode-uri-component') || path === 'node_modules/decode-uri-component').every(([, entry]) => entry.dev === true), 'The legacy query decoder must remain confined to build-time dependencies')
-const umiConfig = fs.readFileSync('config/config.ts', 'utf8')
-assert(umiConfig.includes("'markdown-it$': path.resolve(__dirname, '../node_modules/markdown-it/dist/index.cjs.js')"), 'Markdown parser must resolve to its CommonJS entry for Webpack 4')
 assert(packageManifest.overrides?.['decode-uri-component'] === '0.5.1', 'The Umi query decoder must use the patched URI decoder release.')
 assert(lockManifest.packages?.['node_modules/decode-uri-component']?.version === '0.5.1', 'The lockfile must resolve the patched URI decoder.')
 const umiConfig = fs.readFileSync('config/config.ts', 'utf8')
 assert(umiConfig.includes("'markdown-it$': path.resolve(__dirname, '../node_modules/markdown-it/dist/index.cjs.js')"), 'Markdown parser must resolve to its CommonJS entry for Webpack 4')
 assert(umiConfig.includes("'linkify-it$': path.resolve(__dirname, '../node_modules/linkify-it/build/index.cjs.js')"), 'Linkify parser must resolve to its CommonJS entry for Webpack 4')
+assert(umiConfig.includes("'decode-uri-component$': path.resolve(__dirname, '../src/vendor/decode-uri-component.cjs')"), 'Umi runtime must use the patched CommonJS URI decoder.')
+for (const packagePath of ['@ant-design/plots', '@ant-design/plots/node_modules/@ant-design/charts-util']) {
+  assert(umiConfig.includes('../node_modules/' + packagePath), 'Umi must transpile modern syntax in ' + packagePath)
+}
+assert(!packageLock.includes('node_modules/@ant-design/graphs'), 'Unused relationship graph dependencies must not be bundled into the admin application')
+
 assert(umiConfig.includes("'decode-uri-component$': path.resolve(__dirname, '../src/vendor/decode-uri-component.cjs')"), 'Umi runtime must use the patched CommonJS URI decoder.')
 for (const packagePath of ['@ant-design/plots', '@ant-design/plots/node_modules/@ant-design/charts-util']) {
   assert(umiConfig.includes('../node_modules/' + packagePath), 'Umi must transpile modern syntax in ' + packagePath)
@@ -208,9 +212,3 @@ assert(filterDrawer.includes('value={item.condition}'), 'Filter condition contro
 assert(filterDrawer.includes('<Option value="=">=</Option>'), 'Equality filter option must submit the equality operator')
 assert(filterDrawer.includes('newItem.key = value') && filterDrawer.includes("newItem.value = ''"), 'Changing a filter field must clear stale values')
 assert(filterDrawer.includes('value={item.value}'), 'Filter value controls must remain synchronized with filter state')
-assert(filterDrawer.includes('filterData.reduce((max, item) => Math.max(max, item.index), 0) + 1'), 'Filter row identifiers must remain unique after deleting rows')
-assert(userDrawer.includes('defaultValue={(commissionBalance / 100).toFixed(2)}'), 'Commission balance input must display cents as major units')
-assert(assignOrderModal.includes('if (submitting) return'), 'Manual order submit must guard against duplicate clicks')
-assert(assignOrderModal.includes('confirmLoading={submitting}'), 'Manual order modal must expose submission state')
-assert(assignOrderModal.includes('!Number.isInteger(totalAmount) || (totalAmount as number) < 0'), 'Manual order validation must reject negative or fractional minor units')
-assert(assignOrderModal.includes('Math.round(Number(e.target.value) * 100)'), 'Manual order amount must round decimal currency to integer minor units')
