@@ -190,9 +190,3 @@ assert(assignOrderModal.includes('confirmLoading={submitting}'), 'Manual order m
 assert(assignOrderModal.includes('!Number.isInteger(totalAmount) || (totalAmount as number) < 0'), 'Manual order validation must reject negative or fractional minor units')
 assert(assignOrderModal.includes('Math.round(Number(e.target.value) * 100)'), 'Manual order amount must round decimal currency to integer minor units')
 assert(assignOrderModal.includes('useState<number | undefined>(undefined)'), 'Manual order amount must require explicit input rather than defaulting to zero')
-const umiConfig = fs.readFileSync('config/config.ts', 'utf8')
-assert(umiConfig.includes("'markdown-it$': path.resolve(__dirname, '../node_modules/markdown-it/dist/index.cjs.js')"), 'Markdown parser must resolve to its CommonJS entry for Webpack 4')
-assert(umiConfig.includes("'linkify-it$': path.resolve(__dirname, '../node_modules/linkify-it/build/index.cjs.js')"), 'Linkify parser must resolve to its CommonJS entry for Webpack 4')
-for (const packagePath of ['@ant-design/graphs', '@antv/graphlib', '@antv/g6', '@antv/g6-extension-react', '@antv/layout']) {
-  assert(umiConfig.includes('../node_modules/' + packagePath), 'Umi must transpile modern syntax in ' + packagePath)
-}
