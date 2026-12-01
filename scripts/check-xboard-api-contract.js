@@ -16,6 +16,11 @@ const tlsDrawer = fs.readFileSync('src/pages/server/manage/_Drawer/tls.tsx', 'ut
 const networkDrawer = fs.readFileSync('src/pages/server/manage/_Drawer/network.tsx', 'utf8')
 const xboardPage = fs.readFileSync('src/pages/xboard/index.tsx', 'utf8')
 const configSystemPage = fs.readFileSync('src/pages/config/system/index.tsx', 'utf8')
+const packageJson = fs.readFileSync('package.json', 'utf8')
+const packageLock = fs.readFileSync('package-lock.json', 'utf8')
+assert(packageJson.includes('"@ant-design/charts": "^2.6.7"'), 'Charts must use the patched v2 dependency line without the vulnerable legacy map stack')
+assert(packageJson.includes('"markdown-it": "^15.0.3"'), 'Markdown rendering must use the patched markdown-it release')
+assert(!packageLock.includes('maplibre-gl'), 'The vulnerable legacy MapLibre dependency must not remain in the production lockfile')
 const contracts = JSON.parse(fs.readFileSync('contracts/xboard-admin-api.json', 'utf8'))
 
 for (const [fn, contract] of Object.entries(contracts)) {
