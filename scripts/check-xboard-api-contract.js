@@ -35,12 +35,15 @@ assert(lockManifest.packages?.['node_modules/immer']?.version === '9.0.21', 'The
 assert(lockManifest.packages?.['node_modules/node-fetch']?.version === '2.7.0', 'The lockfile must resolve patched node-fetch.');
 assert(lockManifest.packages?.['node_modules/uuid']?.version === '11.1.1', 'The lockfile must resolve patched UUID.');
 assert(lockManifest.packages?.['node_modules/markdown-it']?.version?.startsWith('14.'), 'The lockfile must resolve the Webpack 4-compatible CommonJS Markdown parser line')
+assert(lockManifest.packages?.['node_modules/react']?.version === '18.3.1' && lockManifest.packages?.['node_modules/react-dom']?.version === '18.3.1', 'The lockfile must contain matching React 18 runtime packages.');
+assert(lockManifest.packages?.['node_modules/linkify-it']?.version === '5.0.2', 'The lockfile must contain the CommonJS-compatible linkify-it release.');
 assert(lockManifest.packages?.['node_modules/js-cookie']?.version === '3.0.7', 'The lockfile must install patched js-cookie')
 assert(lockManifest.packages?.['node_modules/path-to-regexp']?.version === '3.3.0', 'The lockfile must install patched path-to-regexp')
 assert(lockManifest.packages?.['node_modules/nanoid']?.version === '3.3.20', 'The Markdown editor must resolve to the patched CommonJS Nano ID release')
 assert(Object.entries(lockManifest.packages || {}).filter(([path]) => path.endsWith('/decode-uri-component') || path === 'node_modules/decode-uri-component').every(([, entry]) => entry.dev === true), 'The legacy query decoder must remain confined to build-time dependencies')
 const umiConfig = fs.readFileSync('config/config.ts', 'utf8')
-assert(umiConfig.includes("'markdown-it
+assert(umiConfig.includes("'markdown-it$': path.resolve(__dirname, '../node_modules/markdown-it/dist/index.cjs.js')"), 'Markdown parser must resolve to its CommonJS entry for Webpack 4')
+assert(umiConfig.includes("'linkify-it$': path.resolve(__dirname, '../node_modules/linkify-it/build/index.cjs.js')"), 'Linkify parser must resolve to its CommonJS entry for Webpack 4')
 for (const packagePath of ['@ant-design/graphs', '@antv/graphlib', '@antv/g6', '@antv/g6-extension-react', '@antv/layout']) {
   assert(umiConfig.includes('../node_modules/' + packagePath), 'Umi must transpile modern syntax in ' + packagePath)
 }
