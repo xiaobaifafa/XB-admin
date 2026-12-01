@@ -86,9 +86,6 @@ const FormSubscribe: FC<Partial<formSubscribeProps>> = (props) => {
           <div className="col-lg-6 text-right">
             <select
               className="form-control"
-              placeholder={intl.formatMessage({
-                id: 'module.config.system.subscribe.reset_traffic_method.placeholder',
-              })}
               defaultValue={resetTrafficMethod}
               onChange={changeHandler}
               ref={resetTrafficMethodRef}
@@ -135,9 +132,6 @@ const FormSubscribe: FC<Partial<formSubscribeProps>> = (props) => {
           <div className="col-lg-6 text-right">
             <select
               className="form-control"
-              placeholder={intl.formatMessage({
-                id: 'module.config.system.subscribe.new_order_event_id.placeholder',
-              })}
               defaultValue={newOrderEventID}
               onChange={changeHandler}
               ref={newOrderEventIDRef}
@@ -169,9 +163,6 @@ const FormSubscribe: FC<Partial<formSubscribeProps>> = (props) => {
           <div className="col-lg-6 text-right">
             <select
               className="form-control"
-              placeholder={intl.formatMessage({
-                id: 'module.config.system.subscribe.renew_order_event_id.placeholder',
-              })}
               defaultValue={renewOrderEventID}
               onChange={changeHandler}
               ref={renewOrderEventIDRef}
@@ -203,9 +194,6 @@ const FormSubscribe: FC<Partial<formSubscribeProps>> = (props) => {
           <div className="col-lg-6 text-right">
             <select
               className="form-control"
-              placeholder={intl.formatMessage({
-                id: 'module.config.system.subscribe.renew_order_event_id.placeholder',
-              })}
               defaultValue={changeOrderEventID}
               onChange={changeHandler}
               ref={changeOrderEventIDRef}
