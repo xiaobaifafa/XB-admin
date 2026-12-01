@@ -51,7 +51,7 @@ function decode(input) {
       if (sequenceLength === 0) {
         const pair = input.slice(position, position + 6);
         if (pair === '%FE%FF' || pair === '%FF%FE') {
-          output += '\\uFFFD\\uFFFD';
+          output += '\uFFFD\\uFFFD';
           position += 6;
           continue;
         }
@@ -83,7 +83,7 @@ function decode(input) {
       }
 
       const literal = input.slice(position, position + 3);
-      output += literal === '%C2' ? '\\uFFFD' : literal;
+      output += literal === '%C2' ? '\uFFFD' : literal;
       position += 3;
     }
     return output;
