@@ -35,6 +35,8 @@ assert(lockManifest.packages?.['node_modules/decode-uri-component']?.version ===
 assert(packageManifest.overrides?.immer === '9.0.21', 'The critical Immer prototype-pollution fix must be pinned.');
 assert(packageManifest.overrides?.['node-fetch'] === '2.7.0', 'The legacy isomorphic-fetch chain must use a patched CommonJS node-fetch release.');
 assert(packageManifest.overrides?.uuid === '11.1.1', 'The vulnerable UUID transitive dependency must use a patched release.');
+assert(!packageManifest.devDependencies?.cpx && !packageManifest.devDependencies?.yorkie, 'Unused legacy copy and Git hook tools must not remain in the dependency graph.');
+assert(fs.existsSync('.husky/pre-commit') && fs.existsSync('.husky/commit-msg'), 'The maintained Husky hooks must remain available after removing Yorkie.');
 assert(lockManifest.packages?.['node_modules/immer']?.version === '9.0.21', 'The lockfile must resolve patched Immer.');
 assert(lockManifest.packages?.['node_modules/node-fetch']?.version === '2.7.0', 'The lockfile must resolve patched node-fetch.');
 assert(lockManifest.packages?.['node_modules/uuid']?.version === '11.1.1', 'The lockfile must resolve patched UUID.');
