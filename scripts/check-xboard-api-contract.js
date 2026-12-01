@@ -29,8 +29,8 @@ assert(packageManifest.dependencies?.react === '18.3.1' && packageManifest.depen
 assert(packageManifest.devDependencies?.['@types/react']?.startsWith('^18.') && packageManifest.devDependencies?.['@types/react-dom']?.startsWith('^18.'), 'React runtime and TypeScript definitions must use the same major version.');
 assert(packageManifest.overrides?.['js-cookie'] === '3.0.7', 'The runtime js-cookie override must use the patched release')
 assert(packageManifest.overrides?.['path-to-regexp'] === '3.3.0', 'The runtime path-to-regexp override must use the patched release line')
-assert(packageManifest.overrides?.['decode-uri-component'] === '0.5.1', 'The Umi query decoder must use the patched URI decoder release.');
-assert(lockManifest.packages?.['node_modules/decode-uri-component']?.version === '0.5.1', 'The lockfile must resolve the patched URI decoder.');
+assert(packageManifest.overrides?.['decode-uri-component'] === '0.2.2', 'The Umi 3 query decoder must remain CommonJS-compatible.');
+assert(lockManifest.packages?.['node_modules/decode-uri-component']?.version === '0.2.2', 'The lockfile must resolve the CommonJS-compatible query decoder.');
 
 assert(packageManifest.overrides?.immer === '9.0.21', 'The critical Immer prototype-pollution fix must be pinned.');
 assert(packageManifest.overrides?.['node-fetch'] === '2.7.0', 'The legacy isomorphic-fetch chain must use a patched CommonJS node-fetch release.');
@@ -47,8 +47,8 @@ assert(lockManifest.packages?.['node_modules/js-cookie']?.version === '3.0.7', '
 assert(lockManifest.packages?.['node_modules/path-to-regexp']?.version === '3.3.0', 'The lockfile must install patched path-to-regexp')
 assert(lockManifest.packages?.['node_modules/nanoid']?.version === '3.3.20', 'The Markdown editor must resolve to the patched CommonJS Nano ID release')
 assert(Object.entries(lockManifest.packages || {}).filter(([path]) => path.endsWith('/decode-uri-component') || path === 'node_modules/decode-uri-component').every(([, entry]) => entry.dev === true), 'The legacy query decoder must remain confined to build-time dependencies')
-assert(packageManifest.overrides?.['decode-uri-component'] === '0.5.1', 'The Umi query decoder must use the patched URI decoder release.')
-assert(lockManifest.packages?.['node_modules/decode-uri-component']?.version === '0.5.1', 'The lockfile must resolve the patched URI decoder.')
+assert(packageManifest.overrides?.['decode-uri-component'] === '0.2.2', 'The Umi 3 query decoder must remain CommonJS-compatible.')
+assert(lockManifest.packages?.['node_modules/decode-uri-component']?.version === '0.2.2', 'The lockfile must resolve the CommonJS-compatible query decoder.')
 const umiConfig = fs.readFileSync('config/config.ts', 'utf8')
 assert(umiConfig.includes("'markdown-it$': path.resolve(__dirname, '../node_modules/markdown-it/dist/index.cjs.js')"), 'Markdown parser must resolve to its CommonJS entry for Webpack 4')
 assert(umiConfig.includes("'linkify-it$': path.resolve(__dirname, '../node_modules/linkify-it/build/index.cjs.js')"), 'Linkify parser must resolve to its CommonJS entry for Webpack 4')
