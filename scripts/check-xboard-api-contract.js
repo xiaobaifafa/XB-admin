@@ -62,6 +62,8 @@ const decodeUriComponent = require('../src/vendor/decode-uri-component.cjs')
 assert.strictEqual(decodeUriComponent('hello%20world'), 'hello world')
 assert.strictEqual(decodeUriComponent('a%FF%20b'), 'a%FF b')
 assert.strictEqual(decodeUriComponent('%E0%A4%A'), '%E0%A4%A')
+const malformedUriRun = '%C0'.repeat(10000)
+assert.strictEqual(decodeUriComponent(malformedUriRun).length, malformedUriRun.length)
 assert.throws(() => decodeUriComponent(null), TypeError)
 
 const contracts = JSON.parse(fs.readFileSync('contracts/xboard-admin-api.json', 'utf8'))
