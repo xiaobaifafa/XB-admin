@@ -15,6 +15,7 @@ const trojanDrawer = fs.readFileSync('src/pages/server/manage/_Drawer/trojan.tsx
 const tlsDrawer = fs.readFileSync('src/pages/server/manage/_Drawer/tls.tsx', 'utf8')
 const networkDrawer = fs.readFileSync('src/pages/server/manage/_Drawer/network.tsx', 'utf8')
 const xboardPage = fs.readFileSync('src/pages/xboard/index.tsx', 'utf8')
+const configSystemPage = fs.readFileSync('src/pages/config/system/index.tsx', 'utf8')
 const contracts = JSON.parse(fs.readFileSync('contracts/xboard-admin-api.json', 'utf8'))
 
 for (const [fn, contract] of Object.entries(contracts)) {
@@ -32,6 +33,11 @@ assert(service.includes("export const xbInviteStats = (params: any = {}) => admi
 const invitePage = fs.readFileSync('src/pages/invite/index.tsx', 'utf8')
 assert(invitePage.includes('sort_by: nextSortBy, sort_order: nextSortOrder'), 'Invite page must send server-side sort parameters')
 assert(invitePage.includes('sorter: true'), 'Invite statistics sortable columns must use server-side sorting')
+
+for (const prop of ['siteProps', 'subscribeProps', 'inviteProps', 'frontendProps', 'serverProps', 'emailProps', 'telegramProps', 'appProps']) {
+  assert(configSystemPage.includes(`{${prop} && <`), `System config form must mount only after ${prop} has loaded`)
+}
+assert(configSystemPage.includes("frontendAdminPath: configsResult.data.safe?.secure_path || configsResult.data.frontend.frontend_admin_path"), 'Displayed admin path must prefer the active secure_path setting')
 
 assert(v2rayDrawer.includes('setTLSSettings(node?.tlsSettings)'), 'V2Ray editor must hydrate existing TLS settings')
 assert(v2rayDrawer.includes('setNetworkSettings(node?.networkSettings)'), 'V2Ray editor must hydrate existing network settings')
