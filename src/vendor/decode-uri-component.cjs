@@ -5,7 +5,7 @@ const multiMatcher = new RegExp(`(${token})+`, 'gi');
 const hexPair = /^[a-f\\d]{2}$/i;
 
 function parsePercentByte(input, position) {
-  if (input.codePointAt(position) !== 37 || position + 3 > input.length) {
+  if (input.charCodeAt(position) !== 37 || position + 3 > input.length) {
     return;
   }
   const digits = input.slice(position + 1, position + 3);
@@ -34,7 +34,7 @@ function decode(input) {
     let output = '';
     let position = 0;
     while (position < input.length) {
-      if (input.codePointAt(position) !== 37) {
+      if (input.charCodeAt(position) !== 37) {
         output += input.charAt(position);
         position++;
         continue;
