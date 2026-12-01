@@ -26,6 +26,12 @@ const lockManifest = JSON.parse(packageLock)
 assert(!packageManifest.dependencies?.umi && packageManifest.devDependencies?.umi, 'Umi is build tooling and must remain in devDependencies')
 assert(packageManifest.overrides?.['js-cookie'] === '3.0.7', 'The runtime js-cookie override must use the patched release')
 assert(packageManifest.overrides?.['path-to-regexp'] === '3.3.0', 'The runtime path-to-regexp override must use the patched release line')
+assert(packageManifest.overrides?.immer === '9.0.21', 'The critical Immer prototype-pollution fix must be pinned.');
+assert(packageManifest.overrides?.['node-fetch'] === '2.7.0', 'The legacy isomorphic-fetch chain must use a patched CommonJS node-fetch release.');
+assert(packageManifest.overrides?.uuid === '11.1.1', 'The vulnerable UUID transitive dependency must use a patched release.');
+assert(lockManifest.packages?.['node_modules/immer']?.version === '9.0.21', 'The lockfile must resolve patched Immer.');
+assert(lockManifest.packages?.['node_modules/node-fetch']?.version === '2.7.0', 'The lockfile must resolve patched node-fetch.');
+assert(lockManifest.packages?.['node_modules/uuid']?.version === '11.1.1', 'The lockfile must resolve patched UUID.');
 assert(lockManifest.packages?.['node_modules/markdown-it']?.version?.startsWith('14.'), 'The lockfile must resolve the Webpack 4-compatible CommonJS Markdown parser line')
 assert(lockManifest.packages?.['node_modules/js-cookie']?.version === '3.0.7', 'The lockfile must install patched js-cookie')
 assert(lockManifest.packages?.['node_modules/path-to-regexp']?.version === '3.3.0', 'The lockfile must install patched path-to-regexp')
