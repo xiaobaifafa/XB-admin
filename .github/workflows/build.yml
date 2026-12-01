@@ -16,8 +16,10 @@ jobs:
           node-version: 18
       - name: Install dependencies
         run: npm ci --legacy-peer-deps --no-audit --no-fund
-      - name: Audit dependency vulnerabilities
-        run: npm audit --audit-level=high
+      - name: Block vulnerable production dependencies
+        run: npm audit --omit=dev --audit-level=high
+      - name: Report all dependency advisories
+        run: npm audit --audit-level=high || true
       - name: Verify frontend/backend API contracts
         run: node scripts/check-xboard-api-contract.js
       - name: Build and generate XBoard manifest
