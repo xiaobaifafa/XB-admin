@@ -67,6 +67,8 @@ assert(filterDrawer.includes("['email', 'remarks'].includes(value)"), 'Email/rem
 assert(filterDrawer.includes("value === 'expired_at'"), 'Expiry filters must default to a greater-than-or-equal comparison')
 assert(filterDrawer.includes('value={item.condition}'), 'Filter condition controls must reflect the stored condition')
 assert(filterDrawer.includes('<Option value="=">=</Option>'), 'Equality filter option must submit the equality operator')
+assert(filterDrawer.includes('newItem.key = value') && filterDrawer.includes("newItem.value = ''"), 'Changing a filter field must clear stale values')
+assert(filterDrawer.includes('value={item.value}'), 'Filter value controls must remain synchronized with filter state')
 assert(userDrawer.includes('defaultValue={(commissionBalance / 100).toFixed(2)}'), 'Commission balance input must display cents as major units')
 assert(assignOrderModal.includes('if (submitting) return'), 'Manual order submit must guard against duplicate clicks')
 assert(assignOrderModal.includes('confirmLoading={submitting}'), 'Manual order modal must expose submission state')
