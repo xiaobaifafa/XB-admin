@@ -34,6 +34,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add package-lock.json
-          git commit -m "chore(deps): apply non-breaking npm security fixes [skip ci]"
+          git commit -m "chore(deps): apply non-breaking npm security fixes"
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push
