@@ -69,6 +69,7 @@ assert(filterDrawer.includes('value={item.condition}'), 'Filter condition contro
 assert(filterDrawer.includes('<Option value="=">=</Option>'), 'Equality filter option must submit the equality operator')
 assert(filterDrawer.includes('newItem.key = value') && filterDrawer.includes("newItem.value = ''"), 'Changing a filter field must clear stale values')
 assert(filterDrawer.includes('value={item.value}'), 'Filter value controls must remain synchronized with filter state')
+assert(filterDrawer.includes('filterData.reduce((max, item) => Math.max(max, item.index), 0) + 1'), 'Filter row identifiers must remain unique after deleting rows')
 assert(userDrawer.includes('defaultValue={(commissionBalance / 100).toFixed(2)}'), 'Commission balance input must display cents as major units')
 assert(assignOrderModal.includes('if (submitting) return'), 'Manual order submit must guard against duplicate clicks')
 assert(assignOrderModal.includes('confirmLoading={submitting}'), 'Manual order modal must expose submission state')
