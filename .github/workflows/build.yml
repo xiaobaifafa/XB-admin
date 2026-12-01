@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - fix/security-and-runtime-review
   pull_request:
 
 jobs:
