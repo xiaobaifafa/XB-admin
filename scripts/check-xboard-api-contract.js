@@ -38,6 +38,9 @@ for (const prop of ['siteProps', 'subscribeProps', 'inviteProps', 'frontendProps
   assert(configSystemPage.includes(`{${prop} && <`), `System config form must mount only after ${prop} has loaded`)
 }
 assert(configSystemPage.includes("frontendAdminPath: configsResult.data.safe?.secure_path || configsResult.data.frontend.frontend_admin_path"), 'Displayed admin path must prefer the active secure_path setting')
+for (const key of ['safe_mode_enable', 'email_verify', 'email_gmail_limit_enable', 'email_whitelist_enable', 'email_whitelist_suffix', 'captcha_enable', 'recaptcha_key', 'recaptcha_site_key']) {
+  assert(configSystemPage.includes(`configsResult.data.safe.${key}`), `Site security setting ${key} must be read from the XB safe config group`)
+}
 
 assert(v2rayDrawer.includes('setTLSSettings(node?.tlsSettings)'), 'V2Ray editor must hydrate existing TLS settings')
 assert(v2rayDrawer.includes('setNetworkSettings(node?.networkSettings)'), 'V2Ray editor must hydrate existing network settings')
