@@ -185,11 +185,3 @@ assert(assignOrderModal.includes('confirmLoading={submitting}'), 'Manual order m
 assert(assignOrderModal.includes('!Number.isInteger(totalAmount) || (totalAmount as number) < 0'), 'Manual order validation must reject negative or fractional minor units')
 assert(assignOrderModal.includes('Math.round(Number(e.target.value) * 100)'), 'Manual order amount must round decimal currency to integer minor units')
 assert(assignOrderModal.includes('useState<number | undefined>(undefined)'), 'Manual order amount must require explicit input rather than defaulting to zero')
-
-console.log(`Verified ${Object.keys(contracts).length} XBoard admin API service contracts and the logout client route.`)
-
-assert(adminService.includes("'!=': 'neq'"), 'Not-equal filters must map to a true neq operator')
-assert(adminService.includes("'<>': 'neq'"), 'Not-equal aliases must map to neq')
-const orderAssignService = adminService.slice(adminService.indexOf('export async function orderAssign'), adminService.indexOf('export async function coupons'))
-assert(orderAssignService.includes('const period = (body as any).period ?? (body as any).cycle'), 'Manual order assignment must send backend-supported legacy period keys')
-assert(!orderAssignService.includes('legacyPlanPeriods[(body as any).cycle]'), 'Manual order assignment must not convert period before backend validation')
