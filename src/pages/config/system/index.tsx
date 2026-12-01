@@ -158,7 +158,7 @@ const ConfigSystemPage: FC = () => {
       setFrontendProps({
         themeTemplates: themeTemplatesResult.data,
         frontendTheme: configsResult.data.frontend.frontend_theme,
-        frontendAdminPath: configsResult.data.frontend.frontend_admin_path,
+        frontendAdminPath: configsResult.data.safe?.secure_path || configsResult.data.frontend.frontend_admin_path || '',
         frontendThemeSidebar: configsResult.data.frontend.frontend_theme_sidebar === 'light',
         frontendThemeHeader: configsResult.data.frontend.frontend_theme_header === 'light',
         frontendThemeColor: configsResult.data.frontend.frontend_theme_color,
@@ -213,7 +213,7 @@ const ConfigSystemPage: FC = () => {
           <Tabs defaultActiveKey="site" size="large" type="line">
             <TabPane tab={intl.formatMessage({ id: 'module.config.system.site' })} key="site">
               <Spin spinning={siteProps === undefined}>
-                <FormSite {...siteProps} />
+                {siteProps && <FormSite {...siteProps} />}
               </Spin>
             </TabPane>
             <TabPane
@@ -221,12 +221,12 @@ const ConfigSystemPage: FC = () => {
               key="subscribe"
             >
               <Spin spinning={subscribeProps === undefined}>
-                <FormSubscribe {...subscribeProps} />
+                {subscribeProps && <FormSubscribe {...subscribeProps} />}
               </Spin>
             </TabPane>
             <TabPane tab={intl.formatMessage({ id: 'module.config.system.invite' })} key="invite">
               <Spin spinning={inviteProps === undefined}>
-                <FormInvite {...inviteProps} />
+                {inviteProps && <FormInvite {...inviteProps} />}
               </Spin>
             </TabPane>
             <TabPane
@@ -234,17 +234,17 @@ const ConfigSystemPage: FC = () => {
               key="frondend"
             >
               <Spin spinning={frontendProps === undefined}>
-                <FormFrontend {...frontendProps} />
+                {frontendProps && <FormFrontend {...frontendProps} />}
               </Spin>
             </TabPane>
             <TabPane tab={intl.formatMessage({ id: 'module.config.system.server' })} key="server">
               <Spin spinning={serverProps === undefined}>
-                <FormServer {...serverProps} />
+                {serverProps && <FormServer {...serverProps} />}
               </Spin>
             </TabPane>
             <TabPane tab={intl.formatMessage({ id: 'module.config.system.email' })} key="email">
               <Spin spinning={emailProps === undefined}>
-                <FormEmail {...emailProps} />
+                {emailProps && <FormEmail {...emailProps} />}
               </Spin>
             </TabPane>
             <TabPane
@@ -252,12 +252,12 @@ const ConfigSystemPage: FC = () => {
               key="telegram"
             >
               <Spin spinning={telegramProps === undefined}>
-                <FormTelegram {...telegramProps} />
+                {telegramProps && <FormTelegram {...telegramProps} />}
               </Spin>
             </TabPane>
             <TabPane tab={intl.formatMessage({ id: 'module.config.system.app' })} key="app">
               <Spin spinning={appProps === undefined}>
-                <FormApp {...appProps} />
+                {appProps && <FormApp {...appProps} />}
               </Spin>
             </TabPane>
             <TabPane tab="XBoard 高级配置" key="advanced">
