@@ -45,7 +45,7 @@ assert(Object.entries(lockManifest.packages || {}).filter(([path]) => path.endsW
 const umiConfig = fs.readFileSync('config/config.ts', 'utf8')
 assert(umiConfig.includes("'markdown-it$': path.resolve(__dirname, '../node_modules/markdown-it/dist/index.cjs.js')"), 'Markdown parser must resolve to its CommonJS entry for Webpack 4')
 assert(umiConfig.includes("'linkify-it$': path.resolve(__dirname, '../node_modules/linkify-it/build/index.cjs.js')"), 'Linkify parser must resolve to its CommonJS entry for Webpack 4')
-for (const packagePath of ['@ant-design/plots', '@ant-design/charts-util']) {
+for (const packagePath of ['@ant-design/plots', '@ant-design/plots/node_modules/@ant-design/charts-util']) {
   assert(umiConfig.includes('../node_modules/' + packagePath), 'Umi must transpile modern syntax in ' + packagePath)
 }
 assert(!packageLock.includes('node_modules/@ant-design/graphs'), 'Unused relationship graph dependencies must not be bundled into the admin application')
