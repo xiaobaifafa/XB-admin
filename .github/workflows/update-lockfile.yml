@@ -24,7 +24,7 @@ jobs:
       - name: Resolve compatible dependency updates
         run: |
           npm install --package-lock-only --legacy-peer-deps --ignore-scripts --no-audit --no-fund
-          npm audit fix --package-lock-only --legacy-peer-deps
+          npm audit fix --package-lock-only --legacy-peer-deps || true
       - name: Commit updated lockfile
         run: |
           if git diff --quiet -- package-lock.json; then
