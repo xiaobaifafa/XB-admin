@@ -23,9 +23,6 @@
     "test:coverage": "umi-test --coverage",
     "prepare": "husky install"
   },
-  "gitHooks": {
-    "pre-commit": "lint-staged"
-  },
   "lint-staged": {
     "**/*.less": "stylelint --syntax less",
     "*.{js,jsx,less,md,json}": [
@@ -62,7 +59,6 @@
     "@umijs/fabric": "^2.6.2",
     "@umijs/preset-react": "1.x",
     "@umijs/test": "^3.5.17",
-    "cpx": "^1.5.0",
     "cross-env": "^7.0.3",
     "eslint": "^7.32.0",
     "express": "^4.20.0",
@@ -71,7 +67,6 @@
     "prettier": "^2.3.2",
     "rimraf": "^3.0.2",
     "stylelint": "^13.13.1",
-    "yorkie": "^2.0.0",
     "@types/express": "^4.17.21",
     "@types/qs": "^6.9.17",
     "umi": "^3.3.11"
