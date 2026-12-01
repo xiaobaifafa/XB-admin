@@ -334,7 +334,7 @@ const DrawerFilter: FC<draweFilterProps> = (props) => {
                   key: 'email',
                   condition: 'like',
                   value: '',
-                  index: filterData.length + 1,
+                  index: filterData.reduce((max, item) => Math.max(max, item.index), 0) + 1,
                 }
                 setFilterData([...filterData, newFilterItem])
               }}
