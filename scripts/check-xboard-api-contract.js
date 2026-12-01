@@ -34,7 +34,7 @@ assert(Object.entries(lockManifest.packages || {}).filter(([path]) => path.endsW
 const umiConfig = fs.readFileSync('config/config.ts', 'utf8')
 assert(umiConfig.includes("'markdown-it$': path.resolve(__dirname, '../node_modules/markdown-it/dist/index.cjs.js')"), 'Markdown parser must resolve to its CommonJS entry for Webpack 4')
 for (const packagePath of ['@ant-design/graphs', '@antv/graphlib', '@antv/g6', '@antv/g6-extension-react', '@antv/layout']) {
-  assert(umiConfig.includes(\`../node_modules/\${packagePath}\`), \`Umi must transpile modern syntax in \${packagePath}\`)
+  assert(umiConfig.includes('../node_modules/' + packagePath), 'Umi must transpile modern syntax in ' + packagePath)
 }
 const contracts = JSON.parse(fs.readFileSync('contracts/xboard-admin-api.json', 'utf8'))
 
