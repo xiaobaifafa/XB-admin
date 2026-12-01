@@ -58,12 +58,6 @@ for (const packagePath of ['@ant-design/plots', '@ant-design/plots/node_modules/
 }
 assert(!packageLock.includes('node_modules/@ant-design/graphs'), 'Unused relationship graph dependencies must not be bundled into the admin application')
 
-assert(umiConfig.includes("'decode-uri-component$': path.resolve(__dirname, '../src/vendor/decode-uri-component.cjs')"), 'Umi runtime must use the patched CommonJS URI decoder.')
-for (const packagePath of ['@ant-design/plots', '@ant-design/plots/node_modules/@ant-design/charts-util']) {
-  assert(umiConfig.includes('../node_modules/' + packagePath), 'Umi must transpile modern syntax in ' + packagePath)
-}
-assert(!packageLock.includes('node_modules/@ant-design/graphs'), 'Unused relationship graph dependencies must not be bundled into the admin application')
-
 const orderChartSource = fs.readFileSync('src/pages/dashboard/_Overview/_OrderChart/index.tsx', 'utf8')
 const serverRankChartSource = fs.readFileSync('src/pages/dashboard/_ServerRank/_ServerRankChart/index.tsx', 'utf8')
 assert(orderChartSource.includes("from '@ant-design/plots'"), 'Order chart must import only the plot package')
