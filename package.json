@@ -37,7 +37,7 @@
     "*.{js,css,md}": "prettier --write"
   },
   "dependencies": {
-    "@ant-design/charts": "^1.2.10",
+    "@ant-design/charts": "^2.6.7",
     "@ant-design/pro-layout": "^6.5.0",
     "ace-builds": "^1.4.12",
     "ahooks": "^2.10.9",
