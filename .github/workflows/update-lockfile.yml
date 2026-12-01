@@ -1,0 +1,38 @@
+name: Update frontend lockfile for security fixes
+
+on:
+  push:
+    branches:
+      - fix/security-and-runtime-review
+    paths:
+      - 'package.json'
+
+permissions:
+  contents: write
+
+jobs:
+  update-lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      - name: Resolve compatible dependency updates
+        run: |
+          npm install --package-lock-only --legacy-peer-deps --ignore-scripts --no-audit --no-fund
+          npm audit fix --package-lock-only --legacy-peer-deps
+      - name: Commit updated lockfile
+        run: |
+          if git diff --quiet -- package-lock.json; then
+            echo "No compatible lockfile security updates available."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "chore(deps): apply non-breaking npm security fixes [skip ci]"
+          git push
