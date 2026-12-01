@@ -37,7 +37,7 @@ assert(invitePage.includes('sorter: true'), 'Invite statistics sortable columns 
 for (const prop of ['siteProps', 'subscribeProps', 'inviteProps', 'frontendProps', 'serverProps', 'emailProps', 'telegramProps', 'appProps']) {
   assert(configSystemPage.includes(`{${prop} && <`), `System config form must mount only after ${prop} has loaded`)
 }
-assert(configSystemPage.includes("frontendAdminPath: configsResult.data.safe?.secure_path || configsResult.data.frontend.frontend_admin_path"), 'Displayed admin path must prefer the active secure_path setting')
+assert(configSystemPage.includes("frontendAdminPath: configsResult.data.safe?.secure_path ?? ''"), 'Displayed admin path must match the exact active secure_path setting')
 for (const key of ['safe_mode_enable', 'email_verify', 'email_gmail_limit_enable', 'email_whitelist_enable', 'email_whitelist_suffix', 'captcha_enable', 'recaptcha_key', 'recaptcha_site_key']) {
   assert(configSystemPage.includes(`configsResult.data.safe.${key}`), `Site security setting ${key} must be read from the XB safe config group`)
 }
