@@ -31,6 +31,9 @@ assert(packageManifest.overrides?.['js-cookie'] === '3.0.7', 'The runtime js-coo
 assert(packageManifest.overrides?.['path-to-regexp'] === '3.3.0', 'The runtime path-to-regexp override must use the patched release line')
 assert(packageManifest.overrides?.['decode-uri-component'] === '0.5.1', 'The Umi query decoder must use the patched URI decoder release.');
 assert(packageManifest.scripts?.postinstall?.startsWith('node scripts/patch-decode-uri-component.cjs && umi generate tmp'), 'The vulnerable ESM decoder must be patched to the reviewed CommonJS implementation before Umi starts.');
+const decoderPatch = fs.readFileSync('scripts/patch-decode-uri-component.cjs', 'utf8')
+assert(decoderPatch.includes('delete manifest.type') && decoderPatch.includes('delete manifest.exports'), 'The postinstall decoder shim must remove ESM package metadata before Umi loads the dependency.')
+assert(decoderPatch.includes('src/vendor/decode-uri-component.cjs'), 'The postinstall decoder shim must install the reviewed local CommonJS implementation.')
 assert(lockManifest.packages?.['node_modules/decode-uri-component']?.version === '0.5.1', 'The lockfile must resolve the patched URI decoder.');
 
 assert(packageManifest.overrides?.immer === '9.0.21', 'The critical Immer prototype-pollution fix must be pinned.');
