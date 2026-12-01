@@ -26,12 +26,12 @@ const DrawerTrojan: FC<drawerTrojanProps> = (props) => {
   const [groupIds, setGroupIds] = useState<number[]>([])
   const [allowInsecure, setAllowInsecure] = useState<number>(0)
   const [parentID, setParentID] = useState<number>(0)
-  const nameRef = useRef<Input>(null)
-  const rateRef = useRef<Input>(null)
-  const hostRef = useRef<Input>(null)
-  const portRef = useRef<Input>(null)
-  const serverPortRef = useRef<Input>(null)
-  const serverNameRef = useRef<Input>(null)
+  const nameRef = useRef<any>(null)
+  const rateRef = useRef<any>(null)
+  const hostRef = useRef<any>(null)
+  const portRef = useRef<any>(null)
+  const serverPortRef = useRef<any>(null)
+  const serverNameRef = useRef<any>(null)
   const [destroy, setDestroy] = useState(false)
 
   useEffect(() => {
@@ -42,6 +42,8 @@ const DrawerTrojan: FC<drawerTrojanProps> = (props) => {
     if (node?.group_id !== undefined) {
       setGroupIds(node?.group_id)
     }
+    setAllowInsecure(Number(node?.allow_insecure ?? 0))
+    setParentID(node?.parent_id ?? 0)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -56,6 +58,7 @@ const DrawerTrojan: FC<drawerTrojanProps> = (props) => {
 
   const submitHandler = async () => {
     const saveParams = {
+      ...(node || {}),
       id: node?.id,
       name: nameRef.current?.input.value,
       rate: rateRef.current?.input.value,
@@ -179,7 +182,7 @@ const DrawerTrojan: FC<drawerTrojanProps> = (props) => {
             <label>{intl.formatMessage({ id: 'module.server.manage.port' })}</label>
             <Input
               placeholder={intl.formatMessage({ id: 'module.server.manage.port.placeholder' })}
-              type="number"
+              type="text"
               ref={portRef}
               defaultValue={node?.port}
             />
@@ -190,7 +193,7 @@ const DrawerTrojan: FC<drawerTrojanProps> = (props) => {
               placeholder={intl.formatMessage({
                 id: 'module.server.manage.server_port.placeholder',
               })}
-              type="number"
+              type="text"
               ref={serverPortRef}
               defaultValue={node?.server_port}
             />

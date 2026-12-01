@@ -39,38 +39,45 @@ const DrawerEdit: FC<drawerEditProps> = (props) => {
   const [isStaff, setIsStaff] = useState<number>(defaultUser.is_staff)
   const [remarks, setRemarks] = useState<string | null>(defaultUser.remarks)
   const [destroy, setDestroy] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
 
   const submitHandler = async () => {
-    // console.log(tags, groupIds)
+    if (submitting) return
+    setSubmitting(true)
+    try {
+      const updateParams = {
+        id: defaultUser.id,
+        email,
+        invite_user_id: inviteUserID,
+        password,
+        balance,
+        commission_balance: commissionBalance,
+        u,
+        d,
+        transfer_enable: transferEnable,
+        expired_at: expiredAt,
+        plan_id: planID,
+        discount,
+        remarks,
+        commission_type: commissionType,
+        commission_rate: commissionRate,
+        is_admin: isAdmin,
+        is_staff: isStaff,
+        banned,
+      }
+      const userUpdateResult = await userUpdate(updateParams)
+      if (userUpdateResult === undefined) {
+        return
+      }
 
-    const updateParams = {
-      id: defaultUser.id,
-      email,
-      invite_user_id: inviteUserID,
-      password,
-      balance,
-      commission_balance: commissionBalance,
-      u,
-      d,
-      transfer_enable: transferEnable,
-      expired_at: expiredAt,
-      plan_id: planID,
-      discount,
-      remarks,
-      commission_type: commissionType,
-      commission_rate: commissionRate,
-      is_admin: isAdmin,
-      is_staff: isStaff,
-      banned,
+      setDestroy(true)
+      message.success(intl.formatMessage({ id: 'module.user.drawer.edit.message.success' }))
+      onSubmitSuccess()
+    } catch (error: any) {
+      message.error(error?.message || '用户更新失败')
+    } finally {
+      setSubmitting(false)
     }
-    const userUpdateResult = await userUpdate(updateParams)
-    if (userUpdateResult === undefined) {
-      return
-    }
-
-    setDestroy(true)
-    message.success(intl.formatMessage({ id: 'module.user.drawer.edit.message.success' }))
-    onSubmitSuccess()
   }
 
   return (
@@ -86,7 +93,7 @@ const DrawerEdit: FC<drawerEditProps> = (props) => {
             <Button type="default" className="mx-lg-2" onClick={onClose}>
               <span>{intl.formatMessage({ id: 'module.user.drawer.edit.cancel_btn' })}</span>
             </Button>
-            <Button type="primary" onClick={submitHandler}>
+            <Button type="primary" onClick={submitHandler} loading={submitting} disabled={submitting}>
               <span>{intl.formatMessage({ id: 'module.user.drawer.edit.ok_btn' })}</span>
             </Button>
           </div>

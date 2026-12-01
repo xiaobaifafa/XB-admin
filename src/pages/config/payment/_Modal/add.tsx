@@ -20,7 +20,7 @@ const ModalAdd: FC<modalAddProps> = (props) => {
   const [adminPaymentForm, setAdminPaymentForm] = useState<
     Record<string, API.Admin.PaymentFormItem>
   >({})
-  const nameRef = useRef<Input>(null)
+  const nameRef = useRef<any>(null)
   const intl = useIntl()
 
   const fetchPaymentForm = async (paymemtMethod: string) => {

@@ -1,7 +1,7 @@
 import type { FC } from 'react'
 import { useState, useEffect } from 'react'
-import { Line } from '@ant-design/charts'
-import type { LineConfig } from '@ant-design/charts'
+import { Line } from '@ant-design/plots'
+import type { LineConfig } from '@ant-design/plots'
 import { orderStat } from '@/services'
 
 const OrderChart: FC = () => {

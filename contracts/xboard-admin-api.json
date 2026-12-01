@@ -1,0 +1,85 @@
+{
+  "xbGiftExportCodes": {
+    "path": "gift-card/export-codes",
+    "method": "GET",
+    "payload": "batch_id",
+    "backend": "GiftCardController::exportCodes"
+  },
+  "xbQueueMasters": {
+    "path": "system/getQueueMasters",
+    "method": "GET",
+    "backend": "Laravel\\Horizon\\Http\\Controllers\\MasterSupervisorController@index"
+  },
+  "xbStatSummary": {
+    "path": "stat/getStats",
+    "method": "GET",
+    "backend": "StatController::getStats"
+  },
+  "xbTrafficRank": {
+    "path": "stat/getTrafficRank",
+    "method": "GET",
+    "backend": "StatController::getTrafficRank"
+  },
+  "xbServerYesterdayRank": {
+    "path": "stat/getServerYesterdayRank",
+    "method": "GET",
+    "backend": "StatController::getServerYesterdayRank"
+  },
+  "xbStatRecords": {
+    "path": "stat/getStatRecord",
+    "method": "GET",
+    "backend": "StatController::getStatRecord"
+  },
+  "xbUserTrafficStats": {
+    "path": "stat/getStatUser",
+    "method": "GET",
+    "backend": "StatController::getStatUser (GET accepted by any route)"
+  },
+  "xbPaymentShow": {
+    "path": "payment/show",
+    "method": "POST",
+    "payload": "id",
+    "backend": "PaymentController::show"
+  },
+  "xbPaymentSort": {
+    "path": "payment/sort",
+    "method": "POST",
+    "payload": "ids",
+    "backend": "PaymentController::sort"
+  },
+  "xbCouponShow": {
+    "path": "coupon/show",
+    "method": "POST",
+    "payload": "id",
+    "backend": "CouponController::show"
+  },
+  "xbNoticeShow": {
+    "path": "notice/show",
+    "method": "POST",
+    "payload": "id",
+    "backend": "NoticeController::show"
+  },
+  "xbNoticeSort": {
+    "path": "notice/sort",
+    "method": "POST",
+    "payload": "ids",
+    "backend": "NoticeController::sort"
+  },
+  "xbOrderDetail": {
+    "path": "order/detail",
+    "method": "POST",
+    "payload": "id",
+    "backend": "OrderController::detail"
+  },
+  "xbUserDestroy": {
+    "path": "user/destroy",
+    "method": "POST",
+    "payload": "id",
+    "backend": "UserController::destroy"
+  },
+  "xbConfigTestSendMail": {
+    "path": "config/testSendMail",
+    "method": "POST",
+    "backend": "ConfigController::testSendMail"
+  }
+}

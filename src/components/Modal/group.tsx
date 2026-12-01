@@ -13,7 +13,7 @@ export interface modalGroupProps {
 
 const ModalGroup: FC<modalGroupProps> = (props) => {
   const { visible, onCancel, onSubmitSuccess, defaultGroup } = props
-  const nameRef = useRef<Input>(null)
+  const nameRef = useRef<any>(null)
   const [destroy, setDestroy] = useState(false)
   const intl = useIntl()
 

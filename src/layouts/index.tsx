@@ -9,15 +9,13 @@ import {
   colorTheme,
   isNoLaooutPath,
   isStandAlone,
-  isProduction,
-  envFile,
 } from '@/default'
 import { useState } from 'react'
 import Header from './Header'
 import Sidebar from './Sidebar'
 import Footer from './Footer'
-import classNames from 'classnames/bind'
-import { useTitle, useExternal } from 'ahooks'
+import classNames from 'classnames'
+import { useExternal, useTitle } from 'ahooks'
 import zhCN from 'antd/es/locale/zh_CN'
 import { ConfigProvider } from 'antd'
 
@@ -39,19 +37,10 @@ const LayoutPage: FC<IRouteComponentProps> = (props) => {
     },
   )
 
-  let themePath: string
-  let envPath: string = ''
-  if (isStandAlone) {
-    themePath = `./theme/${colorTheme}.css`
-  } else {
-    themePath = `/assets/admin/theme/${colorTheme}.css`
-  }
+  const themePath = isStandAlone
+    ? `./theme/${colorTheme}.css`
+    : `/assets/admin/theme/${colorTheme}.css`
 
-  if (isProduction && isStandAlone) {
-    envPath = `./${envFile}`
-  }
-
-  useExternal(envPath, { async: false })
   useExternal(themePath, { async: false })
 
   useTitle(title)

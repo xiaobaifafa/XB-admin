@@ -1,7 +1,7 @@
 import type { FC, ChangeEvent } from 'react'
 import { Drawer, Input, Switch } from 'antd'
 import { useIntl } from 'umi'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 export interface drawerTLSProps {
   onClose: (data: API.Admin.V2rayTlsSettings) => void
@@ -11,9 +11,15 @@ export interface drawerTLSProps {
 
 const DrawerTLS: FC<drawerTLSProps> = (props) => {
   const { onClose, visible, defaultSettings } = props
-  const [serverName, setServerName] = useState('')
-  const [allowInsecure, setAllowInsecure] = useState<number>(0)
+  const [serverName, setServerName] = useState(defaultSettings?.serverName ?? '')
+  const [allowInsecure, setAllowInsecure] = useState<number>(Number(defaultSettings?.allowInsecure ?? 0))
   const intl = useIntl()
+
+  useEffect(() => {
+    if (!visible) return
+    setServerName(defaultSettings?.serverName ?? '')
+    setAllowInsecure(Number(defaultSettings?.allowInsecure ?? 0))
+  }, [visible, defaultSettings?.serverName, defaultSettings?.allowInsecure])
 
   return (
     <>
@@ -41,7 +47,7 @@ const DrawerTLS: FC<drawerTLSProps> = (props) => {
             onChange={(e: ChangeEvent<HTMLInputElement>) => {
               setServerName(e.target.value)
             }}
-            defaultValue={defaultSettings?.serverName}
+            value={serverName}
           />
         </div>
         <div className="form-group">
@@ -50,7 +56,7 @@ const DrawerTLS: FC<drawerTLSProps> = (props) => {
           </label>
           <div>
             <Switch
-              defaultChecked={defaultSettings?.allowInsecure !== 0}
+              checked={Boolean(allowInsecure)}
               onChange={(checked) => {
                 setAllowInsecure(checked ? 1 : 0)
               }}

@@ -3,6 +3,7 @@ import { useIntl, Link } from 'umi'
 import { useState, useEffect } from 'react'
 import { Modal, Row, Col, Divider } from 'antd'
 import { userInfo } from '@/services/admin'
+import { xbOrderDetail } from '@/services/xboard'
 import lodash from 'lodash'
 import moment from 'moment'
 import { currencyFormatter } from '@/default'
@@ -17,15 +18,17 @@ export interface modalDetailProps {
 const ModalDetail: FC<modalDetailProps> = (props) => {
   const { visible, onCancel, defaultOrder, plans } = props
   const [adminUser, setAdminUser] = useState<API.User.InfoItem>()
+  const [xboardOrder, setXboardOrder] = useState<any>()
   const intl = useIntl()
 
   useEffect(() => {
     ;(async () => {
-      const userInfoResult = await userInfo({ id: defaultOrder.user_id })
-      if (userInfoResult === undefined) {
-        return
-      }
-      setAdminUser(userInfoResult.data)
+      const [userInfoResult, orderDetailResult] = await Promise.all([
+        userInfo({ id: defaultOrder.user_id }),
+        xbOrderDetail({ id: defaultOrder.id }),
+      ])
+      if (userInfoResult !== undefined) setAdminUser(userInfoResult.data)
+      if (orderDetailResult !== undefined) setXboardOrder(orderDetailResult.data)
     })()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -170,6 +173,21 @@ const ModalDetail: FC<modalDetailProps> = (props) => {
             {moment.unix(defaultOrder.updated_at).format('YYYY-MM-DD HH:MM')}
           </Col>
         </Row>
+        {xboardOrder && (
+          <>
+            <Divider />
+            <div className="font-weight-bold mb-2">XBoard 订单完整信息</div>
+            <pre style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', maxHeight: 260, overflow: 'auto' }}>
+              {JSON.stringify({
+                invite_user: xboardOrder.invite_user,
+                commission_log: xboardOrder.commission_log,
+                surplus_orders: xboardOrder.surplus_orders,
+                callback_no: xboardOrder.callback_no,
+                surplus_amount: xboardOrder.surplus_amount,
+              }, null, 2)}
+            </pre>
+          </>
+        )}
       </Modal>
     </>
   )

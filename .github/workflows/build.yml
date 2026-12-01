@@ -1,0 +1,31 @@
+name: Build React admin for XBoard
+
+on:
+  push:
+    branches:
+      - main
+      - fix/security-and-runtime-review
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.16.0
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps --no-audit --no-fund
+      - name: Block vulnerable production dependencies
+        run: npm audit --omit=dev --audit-level=high
+      - name: Block critical vulnerabilities across all dependencies
+        run: npm audit --audit-level=critical
+      - name: Report all dependency advisories
+        run: npm audit --audit-level=high || true
+      - name: Verify frontend/backend API contracts
+        run: node scripts/check-xboard-api-contract.js
+      - name: Build and generate XBoard manifest
+        run: npm run build
+      - name: TypeScript type check
+        run: npx --yes --package typescript@5.7.3 tsc --noEmit --skipLibCheck

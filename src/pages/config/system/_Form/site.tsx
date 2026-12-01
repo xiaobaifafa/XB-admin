@@ -89,7 +89,7 @@ const FormSite: FC<Partial<formSiteProps>> = (props) => {
         try_out_plan_id: Number(tryOutPlanIDRef.current?.value).valueOf(),
         email_whitelist_enable: emailWhiteListEnableRef.current?.ariaChecked === 'true' ? 1 : 0,
         email_whitelist_suffix: emailWhiteListSuffixRef.current?.value.split(','),
-        recaptcha_enable: recaptchaEnableRef.current?.ariaChecked === 'true' ? 1 : 0,
+        captcha_enable: recaptchaEnableRef.current?.ariaChecked === 'true' ? 1 : 0,
         recaptcha_key: recaptchaKeyRef.current?.value,
         recaptcha_site_key: recaptchaSiteKeyRef.current?.value,
       }
@@ -100,7 +100,7 @@ const FormSite: FC<Partial<formSiteProps>> = (props) => {
         setDisplayEmailSuffix(false)
       }
 
-      if (data.recaptcha_enable === 1) {
+      if (data.captcha_enable === 1) {
         setDisplayRecaptchaExtra(true)
       } else {
         setDisplayRecaptchaExtra(false)
@@ -298,7 +298,6 @@ const FormSite: FC<Partial<formSiteProps>> = (props) => {
           <div className="col-lg-6 text-right">
             <select
               className="form-control"
-              placeholder={intl.formatMessage({ id: 'module.config.system.site.try_out_plan_id' })}
               defaultValue={tryOutPlanID}
               ref={tryOutPlanIDRef}
               onChange={changeHandler}

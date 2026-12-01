@@ -8,7 +8,7 @@ import MdEditor from 'react-markdown-editor-lite'
 import 'react-markdown-editor-lite/lib/index.css'
 
 const { Option } = Select
-const mdParser = new MarkdownIt({ html: true })
+const mdParser = new MarkdownIt({ html: false })
 
 export interface drawerKnowledgeProps {
   onClose: () => void

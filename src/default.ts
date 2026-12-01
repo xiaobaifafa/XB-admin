@@ -23,6 +23,8 @@ export const isNoFetchUserPath = (path: string): boolean => {
 export const envFile = 'env.js'
 export const apiContentType = 'application/json'
 export const apiHost = window.settings?.host ?? ''
+export const authStorageKey = 'xb-admin-auth-data'
+export const adminApiPrefix = `/api/v2/${window.settings?.secure_path ?? ''}`.replace(/\/$/, '')
 export const title = window.settings?.title ?? 'v2board'
 export const description = window.settings?.description ?? 'v2board is best'
 export const backgroundUrl = window.settings?.background_url ?? undefined

@@ -1,6 +1,6 @@
 import type { FC, ChangeEvent } from 'react'
 import { useIntl, Link, useModel } from 'umi'
-import { Modal, Input, message, Divider, Space, Tooltip, Row, Col, Select } from 'antd'
+import { Modal, Input, message, Divider, Space, Tooltip, Row, Col, Select, Checkbox } from 'antd'
 import { planSave } from '@/services'
 import { useRef, useState, useEffect } from 'react'
 import { QuestionCircleOutlined } from '@ant-design/icons'
@@ -23,16 +23,32 @@ const ModalPlan: FC<modalPlanProps> = (props) => {
   const [destroy, setDestroy] = useState(false)
   const [content, setContent] = useState('')
   const [groupID, setGroupID] = useState<number | undefined>(undefined)
-  const nameRef = useRef<Input>(null)
-  const monthPriceRef = useRef<Input>(null)
-  const quarterPriceRef = useRef<Input>(null)
-  const halfYearPriceRef = useRef<Input>(null)
-  const yearPriceRef = useRef<Input>(null)
-  const twoYearPriceRef = useRef<Input>(null)
-  const threeYearPriceRef = useRef<Input>(null)
-  const onetimePriceRef = useRef<Input>(null)
-  const resetPriceRef = useRef<Input>(null)
-  const transferEnableRef = useRef<Input>(null)
+  const [forceUpdate, setForceUpdate] = useState(false)
+  const [tagsText, setTagsText] = useState((defaultPlan as any)?.tags?.join(', ') || '')
+  const [resetTrafficMethod, setResetTrafficMethod] = useState<string>((defaultPlan as any)?.reset_traffic_method == null ? 'system' : String((defaultPlan as any).reset_traffic_method))
+  const speedLimitRef = useRef<any>(null)
+  const deviceLimitRef = useRef<any>(null)
+  const capacityLimitRef = useRef<any>(null)
+
+  useEffect(() => {
+    if (!visible) return
+    setForceUpdate(false)
+    setTagsText((defaultPlan as any)?.tags?.join(', ') || '')
+    if (speedLimitRef.current?.input) speedLimitRef.current.input.value = String((defaultPlan as any)?.speed_limit ?? '')
+    if (deviceLimitRef.current?.input) deviceLimitRef.current.input.value = String((defaultPlan as any)?.device_limit ?? '')
+    if (capacityLimitRef.current?.input) capacityLimitRef.current.input.value = String((defaultPlan as any)?.capacity_limit ?? '')
+    setResetTrafficMethod((defaultPlan as any)?.reset_traffic_method == null ? 'system' : String((defaultPlan as any).reset_traffic_method))
+  }, [visible, defaultPlan?.id])
+  const nameRef = useRef<any>(null)
+  const monthPriceRef = useRef<any>(null)
+  const quarterPriceRef = useRef<any>(null)
+  const halfYearPriceRef = useRef<any>(null)
+  const yearPriceRef = useRef<any>(null)
+  const twoYearPriceRef = useRef<any>(null)
+  const threeYearPriceRef = useRef<any>(null)
+  const onetimePriceRef = useRef<any>(null)
+  const resetPriceRef = useRef<any>(null)
+  const transferEnableRef = useRef<any>(null)
   const intl = useIntl()
 
   useEffect(() => {
@@ -53,6 +69,12 @@ const ModalPlan: FC<modalPlanProps> = (props) => {
       transfer_enable: transferEnableRef.current?.input.value,
       name: nameRef.current?.input.value,
       group_id: groupID,
+      speed_limit: speedLimitRef.current?.input.value === '' ? null : Number(speedLimitRef.current?.input.value),
+      device_limit: deviceLimitRef.current?.input.value === '' ? null : Number(deviceLimitRef.current?.input.value),
+      capacity_limit: capacityLimitRef.current?.input.value === '' ? null : Number(capacityLimitRef.current?.input.value),
+      reset_traffic_method: resetTrafficMethod === 'system' ? null : Number(resetTrafficMethod),
+      tags: tagsText.split(',').map((tag: string) => tag.trim()).filter(Boolean),
+      force_update: forceUpdate,
       month_price: monthPriceRef.current?.input.value,
       quarter_price: quarterPriceRef.current?.input.value,
       half_year_price: halfYearPriceRef.current?.input.value,
@@ -185,6 +207,55 @@ const ModalPlan: FC<modalPlanProps> = (props) => {
             ref={transferEnableRef}
           />
         </div>
+        <Divider style={{ backgroundColor: 'unset' }}>XBoard 高级套餐设置</Divider>
+        <Row gutter={12}>
+          <Col span={12}>
+            <div className="form-group">
+              <label>速度限制（Mbps，留空表示不限）</label>
+              <Input type="number" min={0} ref={speedLimitRef} defaultValue={(defaultPlan as any)?.speed_limit ?? ''} />
+            </div>
+          </Col>
+          <Col span={12}>
+            <div className="form-group">
+              <label>设备数量限制（留空表示不限）</label>
+              <Input type="number" min={0} ref={deviceLimitRef} defaultValue={(defaultPlan as any)?.device_limit ?? ''} />
+            </div>
+          </Col>
+          <Col span={12}>
+            <div className="form-group">
+              <label>最大订阅人数限制（留空表示不限）</label>
+              <Input type="number" min={0} ref={capacityLimitRef} defaultValue={(defaultPlan as any)?.capacity_limit ?? ''} />
+            </div>
+          </Col>
+          <Col span={12}>
+            <div className="form-group">
+              <label>流量重置方式</label>
+              <Select
+                value={resetTrafficMethod}
+                onChange={setResetTrafficMethod}
+                options={[
+                  { value: 'system', label: '跟随系统设置' },
+                  { value: '0', label: '每月 1 日' },
+                  { value: '1', label: '按月重置' },
+                  { value: '2', label: '不重置' },
+                  { value: '3', label: '每年 1 月 1 日' },
+                  { value: '4', label: '按年重置' },
+                ]}
+              />
+            </div>
+          </Col>
+        </Row>
+        <div className="form-group">
+          <label>套餐标签（逗号分隔）</label>
+          <Input value={tagsText} onChange={(event) => setTagsText(event.target.value)} placeholder="热门, 推荐" />
+        </div>
+        {defaultPlan && (
+          <div className="form-group">
+            <Checkbox checked={forceUpdate} onChange={(event) => setForceUpdate(event.target.checked)}>
+              保存时同步更新当前使用该套餐的用户的权限组、流量、速度和设备限制
+            </Checkbox>
+          </div>
+        )}
         <div className="form-group">
           <label>
             <Space>

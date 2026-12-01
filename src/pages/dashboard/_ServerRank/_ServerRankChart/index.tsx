@@ -1,7 +1,7 @@
 import type { FC } from 'react'
 import { useState, useEffect } from 'react'
-import { Bar } from '@ant-design/charts'
-import type { BarConfig } from '@ant-design/charts'
+import { Bar } from '@ant-design/plots'
+import type { BarConfig } from '@ant-design/plots'
 import { serverLastRank } from '@/services'
 
 const ServerRankChart: FC = () => {
@@ -10,7 +10,7 @@ const ServerRankChart: FC = () => {
   useEffect(() => {
     ;(async () => {
       const serverLastRankResult = await serverLastRank()
-      if (serverLastRank === undefined) {
+      if (!serverLastRankResult?.data) {
         return
       }
       setAdminSeverRank(serverLastRankResult.data)

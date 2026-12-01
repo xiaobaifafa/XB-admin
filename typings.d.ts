@@ -23,6 +23,7 @@ declare global {
       background_url?: string
       host?: string
       version?: string
+      secure_path?: string
       theme?: {
         sidebar: 'light' | 'dark'
         header: 'dark' | 'dark'

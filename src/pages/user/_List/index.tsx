@@ -4,6 +4,7 @@ import { message, Space, Tooltip } from 'antd'
 import { Table, Badge, Menu, Tag, Dropdown, Modal } from 'antd'
 import { useState } from 'react'
 import { userResetSecret } from '@/services'
+import { xbUserDestroy } from '@/services/xboard'
 import { ExclamationCircleOutlined } from '@ant-design/icons'
 import {
   QuestionCircleOutlined,
@@ -13,6 +14,7 @@ import {
   ReloadOutlined,
   AccountBookOutlined,
   UsergroupAddOutlined,
+  DeleteOutlined,
 } from '@ant-design/icons'
 import { useIntl, Link } from 'umi'
 import React from 'react'
@@ -196,6 +198,34 @@ const List: FC<listProps> = (props) => {
             <Space>
               <UsergroupAddOutlined style={{ verticalAlign: '0.05rem' }} />
               {intl.formatMessage({ id: 'module.user.list.column.action.user_invite' })}
+            </Space>
+          </Link>
+        </Menu.Item>
+        <Menu.Item key="destroy_user">
+          <Link
+            to=""
+            onClick={(e: React.MouseEvent) => {
+              e.preventDefault()
+              confirm({
+                title: '永久删除用户？',
+                icon: <ExclamationCircleOutlined />,
+                content: `仅允许删除普通用户中没有余额、任何订单记录、邀请关系、礼品卡使用记录或流量重置记录的账号；管理员、员工及当前登录账号不能删除。确认永久删除 ${record.email}？此操作不可恢复。`,
+                okType: 'danger',
+                onOk: async () => {
+                  try {
+                    await xbUserDestroy({ id: record.id })
+                    message.success('用户已删除')
+                    onEditSuccess()
+                  } catch (error: any) {
+                    message.error(error?.message || '用户删除失败')
+                  }
+                },
+              })
+            }}
+          >
+            <Space>
+              <DeleteOutlined style={{ color: '#ff4d4f', verticalAlign: '0.05rem' }} />
+              永久删除用户
             </Space>
           </Link>
         </Menu.Item>

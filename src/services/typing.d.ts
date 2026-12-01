@@ -56,7 +56,7 @@ declare namespace API {
         last_month_income: number
         month_income: number
         month_register_total: number
-        ticket_pendding_total: number
+        ticket_pending_total: number
       }
     }
 
@@ -74,8 +74,9 @@ declare namespace API {
       server_id: number
       server_type: string
       server_name: string
-      u: number
-      d: number
+      total: number
+      u?: number
+      d?: number
     }
 
     interface ServerLastRankResult {
@@ -86,6 +87,12 @@ declare namespace API {
       data: {
         site: {
           app_description?: string
+        logo?: string
+        force_https?: number
+        try_out_enable?: number
+        currency?: string
+        currency_symbol?: string
+        ticket_must_wait_reply?: boolean
           app_name: string
           app_url?: string
           email_gmail_limit_enable: number
@@ -110,8 +117,12 @@ declare namespace API {
           commission_first_time_enable: number
           commission_auto_check_enable: number
           commission_withdraw_limit: number
-          commission_withdraw_method: string
+          commission_withdraw_method: string | string[]
           withdraw_close_enable: number
+        commission_distribution_enable?: number
+        commission_distribution_l1?: number
+        commission_distribution_l2?: number
+        commission_distribution_l3?: number
         }
         subscribe: {
           plan_change_enable: number
@@ -120,8 +131,14 @@ declare namespace API {
           new_order_event_id: number
           renew_order_event_id: number
           change_order_event_id: number
+          show_info_to_server_enable?: boolean
+          show_protocol_to_server_enable?: boolean
+          default_remind_expire?: boolean
+          default_remind_traffic?: boolean
+          subscribe_path?: string
         }
         frontend: {
+          frontend_theme: string
           frontend_theme_sidebar: string
           frontend_theme_header: string
           frontend_theme_color: string
@@ -133,6 +150,10 @@ declare namespace API {
         telegram: {
           telegram_bot_enable: number
           telegram_bot_token?: string
+        telegram_webhook_url?: string
+        telegram_discuss_id?: string
+        telegram_channel_id?: string
+        telegram_discuss_link?: string
         }
         app: {
           windows_version?: string
@@ -143,20 +164,46 @@ declare namespace API {
           android_download_url?: string
         }
         email: {
-          email_template: string
           email_host?: string
           email_port?: number
           email_username?: string
           email_password?: string
           email_encryption?: string
           email_from_address?: string
+          remind_mail_enable: boolean
         }
+        safe?: {
+          email_verify?: boolean
+          safe_mode_enable?: boolean
+          secure_path?: string
+          email_whitelist_enable?: boolean
+          email_whitelist_suffix?: string[]
+          email_gmail_limit_enable?: boolean
+          captcha_enable?: boolean
+          captcha_type?: string
+          recaptcha_key?: string
+          recaptcha_site_key?: string
+          recaptcha_v3_secret_key?: string
+          recaptcha_v3_site_key?: string
+          recaptcha_v3_score_threshold?: number
+          turnstile_secret_key?: string
+          turnstile_site_key?: string
+          register_limit_by_ip_enable?: boolean
+          register_limit_count?: number
+          register_limit_expire?: number
+          password_limit_enable?: boolean
+          password_limit_count?: number
+          password_limit_expire?: number
+          recaptcha_enable?: boolean
+        }
+        subscribe_template?: Record<string, string>
         server: {
           server_token?: string
-          server_license?: string
-          server_log_enable: number
-          server_v2ray_domain?: string
-          server_v2ray_protocol?: string
+          server_pull_interval: number
+          server_push_interval: number
+          device_limit_mode: number
+          server_ws_enable: boolean
+          server_ws_url?: string
         }
       }
     }
@@ -170,6 +217,14 @@ declare namespace API {
       month_price: number | null
       name: string
       renew: number
+      sell?: number
+      active_users_count?: number
+      users_count?: number
+      speed_limit?: number
+      device_limit?: number
+      capacity_limit?: number
+      reset_traffic_method?: number
+      tags?: string[]
       show: number
       sort: number
       transfer_enable: number
@@ -191,6 +246,7 @@ declare namespace API {
       id: number
       show?: number
       renew?: number
+      sell?: number
     }
 
     interface PlanUpdateResult {
@@ -219,6 +275,12 @@ declare namespace API {
       content: string
       group_id: number
       transfer_enable: string
+      speed_limit?: number | string | null
+      device_limit?: number | string | null
+      capacity_limit?: number | string | null
+      reset_traffic_method?: number | null
+      tags?: string[]
+      force_update?: boolean
       month_price: string
       quarter_price: string
       half_year_price: string
@@ -332,8 +394,8 @@ declare namespace API {
       group_id: number[]
       rate: number
       host: string
-      port: number
-      server_port?: number
+      port: number | string
+      server_port?: number | string
       cipher?: string
       updated_at: number
       tags: string[]
@@ -344,7 +406,10 @@ declare namespace API {
       tls?: number
       network?: string
       network_settings?: any
-      tls_settings?: V2rayTlsSettings
+      tls_settings?: { server_name?: string; allow_insecure?: boolean; ech?: Record<string, any> }
+      networkSettings?: any
+      tlsSettings?: V2rayTlsSettings
+      protocol_settings?: Record<string, any>
       rule_settings?: V2rayRuleSettings
       dns_settings?: V2rayDnsSettingItem[]
     }
@@ -441,7 +506,7 @@ declare namespace API {
 
     interface V2rayTlsSettings {
       serverName: string
-      allowInsecure: number
+      allowInsecure: boolean | number
     }
 
     interface V2rayRuleSettings {
@@ -707,6 +772,8 @@ declare namespace API {
       id: number
       email: string
       password: string | null
+      invite_user_id?: number | null
+      commission_balance?: number
       plan_id: number | null
       transfer_enable: number | null
       banned: number

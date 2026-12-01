@@ -25,11 +25,11 @@ const DrawerShadowsocks: FC<drawerShadowsocksProps> = (props) => {
   const [groupIds, setGroupIds] = useState<number[]>([])
   const [cipher, setCipher] = useState('chacha20-ietf-poly1305')
   const [parentID, setParentID] = useState<number>(0)
-  const nameRef = useRef<Input>(null)
-  const rateRef = useRef<Input>(null)
-  const hostRef = useRef<Input>(null)
-  const portRef = useRef<Input>(null)
-  const serverPortRef = useRef<Input>(null)
+  const nameRef = useRef<any>(null)
+  const rateRef = useRef<any>(null)
+  const hostRef = useRef<any>(null)
+  const portRef = useRef<any>(null)
+  const serverPortRef = useRef<any>(null)
   const [destroy, setDestroy] = useState(false)
 
   useEffect(() => {
@@ -40,6 +40,10 @@ const DrawerShadowsocks: FC<drawerShadowsocksProps> = (props) => {
     if (node?.group_id !== undefined) {
       setGroupIds(node?.group_id)
     }
+    if (node?.cipher !== undefined) {
+      setCipher(node.cipher)
+    }
+    setParentID(node?.parent_id ?? 0)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -55,6 +59,7 @@ const DrawerShadowsocks: FC<drawerShadowsocksProps> = (props) => {
   const submitHandler = async () => {
     // console.log(tags, groupIds)
     const saveParams = {
+      ...(node || {}),
       id: node?.id,
       name: nameRef.current?.input.value,
       rate: rateRef.current?.input.value,
@@ -178,7 +183,7 @@ const DrawerShadowsocks: FC<drawerShadowsocksProps> = (props) => {
           <div className="form-group col-md-6 col-xs-12">
             <label>{intl.formatMessage({ id: 'module.server.manage.port' })}</label>
             <Input
-              type="number"
+              type="text"
               placeholder={intl.formatMessage({ id: 'module.server.manage.port.placeholder' })}
               ref={portRef}
               defaultValue={node?.port}
@@ -190,7 +195,7 @@ const DrawerShadowsocks: FC<drawerShadowsocksProps> = (props) => {
               placeholder={intl.formatMessage({
                 id: 'module.server.manage.server_port.placeholder',
               })}
-              type="number"
+              type="text"
               ref={serverPortRef}
               defaultValue={node?.server_port}
             />

@@ -89,6 +89,12 @@ const Menu: FC = () => {
             icon={menus.getIcon('8')}
           />
           <MenuItem
+            url={menus.getPath('13')}
+            name={menus.getName('13')}
+            index="13"
+            icon={menus.getIcon('13')}
+          />
+          <MenuItem
             url={menus.getPath('9')}
             name={menus.getName('9')}
             index="9"
@@ -105,6 +111,13 @@ const Menu: FC = () => {
             name={menus.getName('11')}
             index="11"
             icon={menus.getIcon('11')}
+          />
+          <li className="nav-main-heading">{intl.formatMessage({ id: 'module.group.xboard' })}</li>
+          <MenuItem
+            url={menus.getPath('12')}
+            name={menus.getName('12')}
+            index="12"
+            icon={menus.getIcon('12')}
           />
           <li className="nav-main-heading">{intl.formatMessage({ id: 'module.group.index' })}</li>
           <li className="nav-main-item">
