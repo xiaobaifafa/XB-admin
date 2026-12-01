@@ -18,6 +18,8 @@ jobs:
         run: npm ci --legacy-peer-deps --no-audit --no-fund
       - name: Block vulnerable production dependencies
         run: npm audit --omit=dev --audit-level=high
+      - name: Block critical vulnerabilities across all dependencies
+        run: npm audit --audit-level=critical
       - name: Report all dependency advisories
         run: npm audit --audit-level=high || true
       - name: Verify frontend/backend API contracts
