@@ -29,10 +29,14 @@ assert(packageManifest.overrides?.['path-to-regexp'] === '3.3.0', 'The runtime p
 assert(lockManifest.packages?.['node_modules/markdown-it']?.version?.startsWith('14.'), 'The lockfile must resolve the Webpack 4-compatible CommonJS Markdown parser line')
 assert(lockManifest.packages?.['node_modules/js-cookie']?.version === '3.0.7', 'The lockfile must install patched js-cookie')
 assert(lockManifest.packages?.['node_modules/path-to-regexp']?.version === '3.3.0', 'The lockfile must install patched path-to-regexp')
-assert(lockManifest.packages?.['node_modules/react-markdown-editor-lite/node_modules/nanoid']?.version === '3.3.20', 'The Markdown editor must resolve to the patched CommonJS Nano ID release')
+assert(lockManifest.packages?.['node_modules/nanoid']?.version === '3.3.20', 'The Markdown editor must resolve to the patched CommonJS Nano ID release')
 assert(Object.entries(lockManifest.packages || {}).filter(([path]) => path.endsWith('/decode-uri-component') || path === 'node_modules/decode-uri-component').every(([, entry]) => entry.dev === true), 'The legacy query decoder must remain confined to build-time dependencies')
 const umiConfig = fs.readFileSync('config/config.ts', 'utf8')
-assert(umiConfig.includes("'markdown-it
+assert(umiConfig.includes("'markdown-it$': path.resolve(__dirname, '../node_modules/markdown-it/dist/index.cjs.js')"), 'Markdown parser must resolve to its CommonJS entry for Webpack 4')
+for (const packagePath of ['@ant-design/graphs', '@antv/graphlib', '@antv/g6', '@antv/g6-extension-react', '@antv/layout']) {
+  assert(umiConfig.includes(\`../node_modules/\${packagePath}\`), \`Umi must transpile modern syntax in \${packagePath}\`)
+}
+const contracts = JSON.parse(fs.readFileSync('contracts/xboard-admin-api.json', 'utf8'))
 
 for (const [fn, contract] of Object.entries(contracts)) {
   const line = service.split('\n').find((item) => item.startsWith(`export const ${fn} =`))
