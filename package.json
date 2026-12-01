@@ -17,7 +17,7 @@
     "lint:js": "eslint --cache --ext .js,.jsx,.ts,.tsx --format=pretty ./src",
     "lint:prettier": "prettier -c --write \"src/**/*\" --end-of-line auto",
     "lint:style": "stylelint --fix \"src/**/*.less\" --syntax less",
-    "postinstall": "umi generate tmp",
+    "postinstall": "node scripts/patch-decode-uri-component.cjs && umi generate tmp",
     "prettier": "prettier -c --write \"src/**/*\"",
     "test": "umi-test",
     "test:coverage": "umi-test --coverage",
@@ -81,6 +81,6 @@
     "immer": "9.0.21",
     "node-fetch": "2.7.0",
     "uuid": "11.1.1",
-    "decode-uri-component": "0.2.2"
+    "decode-uri-component": "0.5.1"
   }
 }
