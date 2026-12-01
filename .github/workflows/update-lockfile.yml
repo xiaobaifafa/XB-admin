@@ -20,7 +20,7 @@ jobs:
           persist-credentials: true
       - uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '22.16.0'
       - name: Resolve compatible dependency updates
         run: |
           npm install --package-lock-only --legacy-peer-deps --ignore-scripts --no-audit --no-fund
