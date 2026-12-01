@@ -113,11 +113,6 @@ assert(adminService.includes("'<>': 'neq'"), 'Not-equal aliases must map to neq'
 const orderAssignService = adminService.slice(adminService.indexOf('export async function orderAssign'), adminService.indexOf('export async function coupons'))
 assert(orderAssignService.includes('const period = (body as any).period ?? (body as any).cycle'), 'Manual order assignment must send backend-supported legacy period keys')
 assert(!orderAssignService.includes('legacyPlanPeriods[(body as any).cycle]'), 'Manual order assignment must not convert period before backend validation')
-: path.resolve(__dirname, '../node_modules/markdown-it/dist/index.cjs.js')"), 'Markdown parser must resolve to its CommonJS entry for Webpack 4')
-for (const packagePath of ['@ant-design/graphs', '@antv/graphlib', '@antv/g6', '@antv/g6-extension-react', '@antv/layout']) {
-  assert(umiConfig.includes(`../node_modules/${packagePath}`), `Umi must transpile modern syntax in ${packagePath}`)
-}
-const contracts = JSON.parse(fs.readFileSync('contracts/xboard-admin-api.json', 'utf8'))
 
 for (const [fn, contract] of Object.entries(contracts)) {
   const line = service.split('\n').find((item) => item.startsWith(`export const ${fn} =`))
