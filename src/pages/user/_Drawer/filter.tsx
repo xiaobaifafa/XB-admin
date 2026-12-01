@@ -46,19 +46,19 @@ const DrawerFilter: FC<draweFilterProps> = (props) => {
           <div className="form-group">
             <label>{intl.formatMessage({ id: 'module.user.action.filter.filed_name' })}</label>
             <Select
-              defaultValue="email"
+              value={item.key}
               className="w-100"
               onChange={(value) => {
                 const newFilterData = filterData.map((sourceItem: filterItem) => {
                   const newItem = sourceItem
                   if (sourceItem.index === item.index) {
                     newItem.key = value
-                  }
-                  if (['email, remarks'].includes(newItem.key) === false) {
-                    newItem.condition = '='
-                  }
-                  if (item.key === 'expired_at') {
-                    newItem.condition = '>='
+                    newItem.value = ''
+                    newItem.condition = ['email', 'remarks'].includes(value)
+                      ? 'like'
+                      : value === 'expired_at'
+                        ? '>='
+                        : '='
                   }
                   return newItem
                 })
@@ -107,7 +107,7 @@ const DrawerFilter: FC<draweFilterProps> = (props) => {
             <label>{intl.formatMessage({ id: 'module.user.action.filter.condition' })}</label>
             {['email', 'remarks'].includes(item.key) && (
               <Select
-                defaultValue="like"
+                value={item.condition}
                 className="w-100"
                 onChange={(value: string) => {
                   const newFilterData = filterData.map((sourceItem: filterItem) => {
@@ -127,7 +127,7 @@ const DrawerFilter: FC<draweFilterProps> = (props) => {
             )}
             {['id', 'transfer_enable', 'd', 'expired_at'].includes(item.key) && (
               <Select
-                defaultValue={item.key !== 'expired_at' ? '=' : '>='}
+                value={item.condition}
                 className="w-100"
                 onChange={(value: string) => {
                   const newFilterData = filterData.map((sourceItem: filterItem) => {
@@ -151,8 +151,7 @@ const DrawerFilter: FC<draweFilterProps> = (props) => {
               item.key,
             ) && (
               <Select
-                value="="
-                defaultValue="="
+                value={item.condition}
                 className="w-100"
                 onChange={(value: string) => {
                   const newFilterData = filterData.map((sourceItem: filterItem) => {
@@ -165,7 +164,7 @@ const DrawerFilter: FC<draweFilterProps> = (props) => {
                   setFilterData(newFilterData)
                 }}
               >
-                <Option value=">=">=</Option>
+                <Option value="=">=</Option>
               </Select>
             )}
           </div>
@@ -176,7 +175,7 @@ const DrawerFilter: FC<draweFilterProps> = (props) => {
                 placeholder={intl.formatMessage({
                   id: 'module.user.action.filter.value.placeholder',
                 })}
-                defaultValue={item.value}
+                value={item.value ?? ''}
                 onChange={(e: ChangeEvent<HTMLInputElement>) => {
                   const newFilterData = filterData.map((sourceItem: filterItem) => {
                     const newItem = sourceItem
@@ -195,6 +194,7 @@ const DrawerFilter: FC<draweFilterProps> = (props) => {
                   id: 'module.user.action.filter.value.select_placeholder',
                 })}
                 className="w-100"
+                value={item.value}
                 onChange={(value: string) => {
                   const newFilterData = filterData.map((sourceItem: filterItem) => {
                     const newItem = sourceItem
