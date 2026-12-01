@@ -1,8 +1,8 @@
 {
   "private": true,
-  "packageManager": "npm@10.8.2",
+  "packageManager": "npm@10.9.2",
   "engines": {
-    "node": ">=18.20.8"
+    "node": ">=20.19.0"
   },
   "scripts": {
     "start": "cross-env UMI_ENV=DEV umi dev",
