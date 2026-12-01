@@ -298,7 +298,6 @@ const FormSite: FC<Partial<formSiteProps>> = (props) => {
           <div className="col-lg-6 text-right">
             <select
               className="form-control"
-              placeholder={intl.formatMessage({ id: 'module.config.system.site.try_out_plan_id' })}
               defaultValue={tryOutPlanID}
               ref={tryOutPlanIDRef}
               onChange={changeHandler}
