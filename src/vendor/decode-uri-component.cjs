@@ -2,7 +2,7 @@
 // Copyright (c) 2017 Sam Verschueren. See LICENSE.decode-uri-component.
 const token = '%[a-f0-9]{2}';
 const multiMatcher = new RegExp(`(${token})+`, 'gi');
-const hexPair = /^[a-f\\d]{2}$/i;
+const hexPair = /^[a-f\d]{2}$/i;
 
 function parsePercentByte(input, position) {
   if (input.charCodeAt(position) !== 37 || position + 3 > input.length) {
