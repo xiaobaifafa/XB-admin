@@ -221,6 +221,7 @@ const DrawerFilter: FC<draweFilterProps> = (props) => {
                   id: 'module.user.action.filter.value.select_placeholder',
                 })}
                 className="w-100"
+                value={item.value}
                 onChange={(value: string) => {
                   const newFilterData = filterData.map((sourceItem: filterItem) => {
                     const newItem = sourceItem
